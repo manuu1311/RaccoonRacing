@@ -12,10 +12,6 @@ func setup(playerinst:Player,controllerinst:CarController)->void:
 func _process(_delta: float) -> void:
 	if not player.car.isSleep and not (player.car.jumpCurrheight>=1):
 		controller.GetInput()
-		if player.car.global_transform.determinant() < 0.0:
-			var tmp := controller.right
-			controller.right = controller.left
-			controller.left = tmp
 		##steering
 		if controller.right:
 			player.car.TurnLRight()

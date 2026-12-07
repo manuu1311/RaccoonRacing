@@ -45,7 +45,6 @@ class_name ObservationHandler
 var observation_vector:PackedFloat32Array
 # current target opponent
 var target_player:int=-1
-var _ray_partner := PackedInt32Array()
 #endregion
 var rl_player:RLPlayer
 const OPP_SIZE := 46
@@ -68,7 +67,6 @@ const OBS_SIZE := CHECKPOINT_OFFSET + 13
 func _ready() -> void:
 	rl_player=car.player as RLPlayer
 	observation_vector.resize(OBS_SIZE)
-	_build_ray_partners()
 	if not debug:
 		set_process(false)
 
@@ -180,19 +178,18 @@ func _get_opponent_aggregate(vectorized: PackedFloat32Array,offset:int) -> void:
 func _get_raycast_sensor_aggregate(vectorized:PackedFloat32Array,offset:int)->void:
 	var sensor_output:=sensors.get_observation()
 	for i in range(0, sensor_output.size(), 5):
-		var ray_idx: int = i / 5
-		var slot: int = offset + ray_idx
+		@warning_ignore("integer_division")
+		var slot:int = offset + i / 5
 		if slot >= INTERNAL_OFFSET:
 			push_error("More rays than slots in the RAY block")
 			break
-		var src: int = _ray_partner[ray_idx] if _mirror_sign() < 0.0 else ray_idx
-		var s := src * 5
-		if sensor_output[s] < 0.5:
+		if sensor_output[i] < 0.5:  # no hit
 			vectorized[slot] = 0.0
 			continue
 		vectorized[slot] = _normalize_raycast(
-			sensor_output[s + 1], sensor_output[s + 2], raycast_sensors_offset, true, true)
-
+			sensor_output[i + 1], sensor_output[i + 2],
+			raycast_sensors_offset, true, true
+		)
 
 ## Computes and returns the flattened observation array for the game state.
 ## [br]
@@ -299,8 +296,7 @@ func _get_opponent_state(vectorized:PackedFloat32Array,offset:int,car_inst:Car)-
 		vectorized[offset+4]=0.0
 	if car_inst.bs:
 		vectorized[offset+5]=1.0
-		var drift_right: bool = car_inst.bsf != (_mirror_sign() < 0.0)
-		vectorized[offset+6] = 1.0 if drift_right else 0.0
+		vectorized[offset+6]=1.0 if car_inst.bsf else 0.0
 	else:
 		vectorized[offset+5]=0.0
 		vectorized[offset+6]=0.0
@@ -331,7 +327,7 @@ func _get_opponent_state(vectorized:PackedFloat32Array,offset:int,car_inst:Car)-
 	# bone state
 	if _process_prop(vectorized,offset+23,car_inst.player.prop.get_prop_by_type(11)):
 		#give bone rotation
-		vectorized[offset+25]=sin(car_inst.prop_effector.bone_wrapper.rotation*_mirror_sign())
+		vectorized[offset+25]=sin(car_inst.prop_effector.bone_wrapper.rotation)
 		vectorized[offset+26]=cos(car_inst.prop_effector.bone_wrapper.rotation)
 	else:
 		vectorized[offset+25]=0.0
@@ -341,8 +337,8 @@ func _get_opponent_state(vectorized:PackedFloat32Array,offset:int,car_inst:Car)-
 	vectorized[offset+27]=1.0 if car_inst.player.can_use_prop_check() else 0.0
 	
 	# rotation relative to own car 
-	vectorized[offset+28]=sin(_heading(car_inst)-_heading(car))
-	vectorized[offset+29]=cos(_heading(car_inst)-_heading(car))
+	vectorized[offset+28]=sin(car_inst.global_rotation-car.global_rotation)
+	vectorized[offset+29]=cos(car_inst.global_rotation-car.global_rotation)
 	# are relative coordinates better, or direction and magnitude?
 	# with magnitude, i have to calculate a square root (length calculation)
 	var relative_coords : Vector2 = _position_to_relative(
@@ -461,8 +457,7 @@ func _get_internal_state(vectorized:PackedFloat32Array,offset:int,car_inst:Car)-
 		
 	if car_inst.bs:
 		vectorized[offset+5]=1.0
-		var drift_right: bool = car_inst.bsf != (_mirror_sign() < 0.0)
-		vectorized[offset+6] = 1.0 if drift_right else 0.0
+		vectorized[offset+6]=1.0 if car_inst.bsf else 0.0
 	else:
 		vectorized[offset+5]=0.0
 		vectorized[offset+6]=0.0
@@ -493,7 +488,7 @@ func _get_internal_state(vectorized:PackedFloat32Array,offset:int,car_inst:Car)-
 	# bone state
 	if _process_prop(vectorized,offset+23,car_inst.player.prop.get_prop_by_type(11)):
 		#give bone rotation
-		vectorized[offset+25]=sin(car_inst.prop_effector.bone_wrapper.rotation*_mirror_sign())
+		vectorized[offset+25]=sin(car_inst.prop_effector.bone_wrapper.rotation)
 		vectorized[offset+26]=cos(car_inst.prop_effector.bone_wrapper.rotation)
 	else:
 		vectorized[offset+25]=0.0
@@ -586,7 +581,7 @@ func _get_missiles(vectorized:PackedFloat32Array,offset:int)->void:
 				# for missile, only closing speed is relevant (impossible to dodge)
 				var target_car :Car= GameData.PlayersArr[(missile.AimPlayer.PlayerID)].car
 				var target_relative_pos := target_car.global_position - missile.global_position
-				var target_relative_vel := car.map.global_transform.basis_xform(missile.speed) - car.map.global_transform.basis_xform(target_car.speed)
+				var target_relative_vel := missile.speed - target_car.speed
 				var closing_speed_to_target :=0.0
 				vectorized[offset+3]=_normalize_dist(
 						target_relative_pos.length(),static_hazard_detection_range,
@@ -712,7 +707,7 @@ func _get_map_pads(vectorized:PackedFloat32Array,offset:int)->void:
 							)
 				# angle
 				var relative_rotation := wrapf(
-					_heading(pad) - _heading(car), -PI, PI
+					pad.global_rotation - car.global_rotation, -PI, PI
 					)
 				vectorized[offset+5] = sin(relative_rotation)
 				vectorized[offset+6] = cos(relative_rotation)
@@ -759,7 +754,7 @@ func _get_furballs(vectorized:PackedFloat32Array,offset:int)->void:
 				0,true
 				)
 		var target_relative_pos := car.global_position - hazard.global_position
-		var target_relative_vel := car.map.global_transform.basis_xform((hazard as FurballsInMap).speed) - car.map.global_transform.basis_xform(car.speed)
+		var target_relative_vel := (hazard as FurballsInMap).speed - car.speed
 		var target_lateral_vel := 0.0
 		var closing_speed_to_target :=0.0
 		vectorized[offset+3]=_normalize_dist(
@@ -915,9 +910,9 @@ func _get_static_hazards(vectorized:PackedFloat32Array,offset:int)->void:
 ## [br]
 ## [b]Returns an array of size [code]13[/code][/b]
 func _get_checkpoint_state(vectorized:PackedFloat32Array,offset:int)->void:
-	var currpoint:Vector2=car.map.to_global(rl_player.ai_points[rl_player.current_point_id])
-	var nextpoint:Vector2=car.map.to_global(rl_player.ai_points[rl_player.next_point_id])
-	var nextpoint_2:Vector2=car.map.to_global(rl_player.ai_points[rl_player.next_point_id_2])
+	var currpoint:Vector2=rl_player.ai_points[rl_player.current_point_id]
+	var nextpoint:Vector2=rl_player.ai_points[rl_player.next_point_id]
+	var nextpoint_2:Vector2=rl_player.ai_points[rl_player.next_point_id_2]
 	var distance:Vector2
 	var angle:float
 	# checkpoint distance and angle
@@ -932,30 +927,23 @@ func _get_checkpoint_state(vectorized:PackedFloat32Array,offset:int)->void:
 		vectorized[offset+2]=cos(angle)
 		offset+=3
 	# angle between the first two checkpoints
-	distance=(nextpoint-currpoint).rotated(-_heading(car))
+	distance=(nextpoint-currpoint).rotated(-car.rotation)
 	angle=distance.angle()
 	vectorized[offset+0]=sin(angle)
 	vectorized[offset+1]=cos(angle)
 	#angle between checkpoint 2-3
-	distance=(nextpoint_2-nextpoint).rotated(-_heading(car))
+	distance=(nextpoint_2-nextpoint).rotated(-car.rotation)
 	angle=distance.angle()
 	vectorized[offset+2]=sin(angle)
 	vectorized[offset+3]=cos(angle)
 
-func _heading(n: Node2D) -> float:
-	return n.global_transform.basis_xform(Vector2.UP).angle() + PI / 2.0
-
-func _mirror_sign() -> float:
-	return -1.0 if car.global_transform.determinant() < 0.0 else 1.0
-
-func _to_global_vec(v: Vector2) -> Vector2:
-	return car.map.global_transform.basis_xform(v)
-
-func _speed_to_relative(speed: Vector2) -> Vector2:
-	return _to_global_vec(speed).rotated(-_heading(car))
-
-func _position_to_relative(pos: Vector2) -> Vector2:
-	return (pos - car.global_position).rotated(-_heading(car))
+## convert global speed to relative speed
+func _speed_to_relative(speed:Vector2)->Vector2:
+	return speed.rotated(-car.rotation)
+	
+## convert global position to relative position
+func _position_to_relative(pos:Vector2)->Vector2:
+	return (pos-car.global_position).rotated(-car.rotation)
 
 func _process_prop(vectorized:PackedFloat32Array, offset:int, prop:Prop)->bool:
 	if prop!=null:
@@ -1000,28 +988,6 @@ func _get_nearest_in_group(group: String, n: int) -> Array[Node2D]:
 func _normalisation_filter(observation:PackedFloat32Array)->void:
 	for i in range(len(observation)):
 		observation[i]=clampf(observation[i],-1,1)
-		
-
-func _build_ray_partners() -> void:
-	var nodes: Array = sensors.rays + sensors.jump_rays
-	var n_wall := sensors.rays.size()
-	var inv := car.global_transform.affine_inverse()
-	var dirs: Array[Vector2] = []
-	for r: RayCast2D in nodes:
-		dirs.append(inv.basis_xform(r.global_transform.basis_xform(r.target_position)).normalized())
-	_ray_partner.resize(nodes.size())
-	for i in nodes.size():
-		var from := 0 if i < n_wall else n_wall
-		var to := n_wall if i < n_wall else nodes.size()
-		var best := i
-		var best_err := INF
-		for j in range(from, to):
-			var err := (dirs[j] - Vector2(-dirs[i].x, dirs[i].y)).length_squared()
-			if err < best_err:
-				best_err = err
-				best = j
-		_ray_partner[i] = best
-		
 #endregion
 
 #region debug
@@ -1058,16 +1024,16 @@ func _draw_opponents(font: Font, font_size: int) -> void:
 		var rel := Vector2(
 			observation_vector[base + 30], observation_vector[base + 31]
 		) * raw_dist
-		var center = _rel_to_local(rel)
+		var center := car.position + rel.rotated(car.rotation)
 		var is_target := observation_vector[base + 45] > 0.5
 		var in_range := observation_vector[base + 33] > 0.5
 		var color := Color.GOLD if in_range else Color.GRAY
 		if is_target:
 			color = Color.RED
 		draw_rect(Rect2(center - Vector2(25, 25), Vector2(50, 50)), color, false, 2.0)
-		var vel = _dir_to_local(
-			Vector2(observation_vector[base + 0], -observation_vector[base + 1]
-		).rotated(_heading(car))) * max_speed[1] * 15
+		var vel := Vector2(
+			observation_vector[base + 0], -observation_vector[base + 1]
+		).rotated(car.rotation) * max_speed[1] * 15
 		_draw_arrow(center, center + vel, Color.CRIMSON)
 		draw_string(font, center + Vector2(-25, -33),
 				"Opp %d%s" % [slot, " (target)" if is_target else ""],
@@ -1086,7 +1052,7 @@ func _draw_raycasts(font: Font, font_size: int) -> void:
 		var is_jump := i >= wall_count
 		var ray_len: float = (ray_nodes[i] as RayCast2D).target_position.length()
 		var dir := Vector2.RIGHT.rotated(
-			_heading(car) + deg_to_rad(float(angles[i]) - 90.0)
+			car.global_rotation + deg_to_rad(float(angles[i]) - 90.0)
 		)
 		if value <= 0.0:
 			if not is_jump:
@@ -1094,11 +1060,9 @@ func _draw_raycasts(font: Font, font_size: int) -> void:
 						debug_empty_color, debug_ray_width)
 			continue
 		var dist := _denormalize_raycast(value, ray_len, raycast_sensors_offset)
+		var end_point := car.position + dir * dist
 		var color := debug_jumpwall_color if is_jump else debug_wall_color
-		var ray := ray_nodes[i] as RayCast2D
-		var start := to_local(ray.global_position)
-		var end_point := to_local(ray.to_global(ray.target_position.normalized() * dist))
-		draw_line(start, end_point, color, debug_ray_width)
+		draw_line(car.position, end_point, color, debug_ray_width)
 		draw_string(font, end_point + dir * 8.0, "%.2f" % value,
 				HORIZONTAL_ALIGNMENT_CENTER, -1, font_size, color)
 
@@ -1131,9 +1095,11 @@ func _draw_checkpoints(vectorized:PackedFloat32Array,offset:int,font:Font)->void
 		# get original angle
 		var dir := Vector2(
 			vectorized[i+2], vectorized[i+1]
-			).rotated(_heading(car))
+			).rotated(car.global_rotation)
 		var pos:=dir*scalar_distance
-		draw_set_transform(_rel_to_local(Vector2(vectorized[i+2], vectorized[i+1]) * scalar_distance), 0, Vector2.ONE)
+		draw_set_transform(
+			pos+car.global_position, 0,Vector2.ONE
+			)
 			# draw a 100x100 box centered at (0, 0) relative to the new canvas origin
 		var local_rect: Rect2 = Rect2(Vector2(-20, -20), Vector2(40, 40))
 		draw_rect(local_rect, Color.GREEN_YELLOW, false, 2.0)
@@ -1155,8 +1121,9 @@ func _draw_static_hazards(vectorized:PackedFloat32Array,offset:int,font:Font)->v
 			var raw_dist: float = _denormalize_dist(
 				vectorized[i+3], static_hazard_detection_range, 0, true
 				)
-			var relative_coords := Vector2(cos_b, sin_b) * raw_dist
-			draw_set_transform(_rel_to_local(relative_coords), 0, Vector2.ONE)
+			var relative_coords: Vector2 = Vector2(cos_b, sin_b) * raw_dist
+			var pos: Vector2 = relative_coords.rotated(car.rotation)
+			draw_set_transform(pos+car.position, 0, Vector2.ONE)
 			# draw a 100x100 box centered at (0, 0) relative to the new canvas origin
 			var local_rect: Rect2 = Rect2(Vector2(-35, -35), Vector2(70, 70))
 			draw_rect(local_rect, Color.AQUAMARINE, false, 2.0)
@@ -1187,8 +1154,9 @@ func _draw_missiles(vectorized:PackedFloat32Array,offset:int,font:Font)->void:
 			var raw_dist: float = _denormalize_dist(
 				vectorized[i+3], static_hazard_detection_range, 0, true
 				)
-			var relative_coords := Vector2(cos_b, sin_b) * raw_dist
-			draw_set_transform(_rel_to_local(relative_coords), 0, Vector2.ONE)
+			var relative_coords: Vector2 = Vector2(cos_b, sin_b) * raw_dist
+			var pos: Vector2 = relative_coords.rotated(car.rotation)
+			draw_set_transform(pos+car.position, 0, Vector2.ONE)
 			var color:=Color.DARK_GREEN
 			if vectorized[i+5]>0.5:
 				color=Color.ORANGE_RED
@@ -1212,8 +1180,9 @@ func _draw_prop_boxes(vectorized:PackedFloat32Array,offset:int,font:Font)->void:
 			var raw_dist: float = _denormalize_dist(
 				vectorized[i+3], static_hazard_detection_range, 0, true
 				)
-			var relative_coords := Vector2(cos_b, sin_b) * raw_dist
-			draw_set_transform(_rel_to_local(relative_coords), 0, Vector2.ONE)
+			var relative_coords: Vector2 = Vector2(cos_b, sin_b) * raw_dist
+			var pos: Vector2 = relative_coords.rotated(car.rotation)
+			draw_set_transform(pos+car.position, 0, Vector2.ONE)
 			# draw a 100x100 box centered at (0, 0) relative to the new canvas origin
 			var local_rect: Rect2 = Rect2(Vector2(-25, -25), Vector2(50, 50))
 			draw_rect(local_rect, Color.AQUAMARINE, false, 2.0)
@@ -1241,8 +1210,9 @@ func _draw_furballs(vectorized:PackedFloat32Array,offset:int,_font:Font)->void:
 			var raw_dist: float = _denormalize_dist(
 				vectorized[i+3], static_hazard_detection_range, 0, true
 				)
-			var relative_coords := Vector2(cos_b, sin_b) * raw_dist
-			draw_set_transform(_rel_to_local(relative_coords), 0, Vector2.ONE)
+			var relative_coords: Vector2 = Vector2(cos_b, sin_b) * raw_dist
+			var pos: Vector2 = relative_coords.rotated(car.rotation)
+			draw_set_transform(pos+car.position, 0, Vector2.ONE)
 			# draw a 100x100 box centered at (0, 0) relative to the new canvas origin
 			var local_rect: Rect2 = Rect2(Vector2(-15, -15), Vector2(25, 25))
 			draw_rect(local_rect, Color.DEEP_PINK, false, 2.0)
@@ -1259,8 +1229,9 @@ func _draw_icetrail(vectorized:PackedFloat32Array,offset:int,font:Font)->void:
 			var raw_dist: float = _denormalize_dist(
 				vectorized[i+3], static_hazard_detection_range, 0, true
 				)
-			var relative_coords := Vector2(cos_b, sin_b) * raw_dist
-			draw_set_transform(_rel_to_local(relative_coords), 0, Vector2.ONE)
+			var relative_coords: Vector2 = Vector2(cos_b, sin_b) * raw_dist
+			var pos: Vector2 = relative_coords.rotated(car.rotation)
+			draw_set_transform(pos+car.position, 0, Vector2.ONE)
 			# draw a 100x100 box centered at (0, 0) relative to the new canvas origin
 			var local_rect: Rect2 = Rect2(Vector2(-50, -50), Vector2(100, 100))
 			draw_rect(local_rect, Color.ALICE_BLUE, false, 2.0)
@@ -1284,13 +1255,12 @@ func _draw_pads(vectorized:PackedFloat32Array,offset:int,font:Font)->void:
 				vectorized[i+3], static_hazard_detection_range, 0, true
 				)
 			var relative_coords: Vector2 = Vector2(cos_b, sin_b) * raw_dist
-			var pos: Vector2=_rel_to_local(relative_coords)
+			var pos: Vector2 = relative_coords.rotated(car.rotation)
 			var angle_radians := atan2(
 					vectorized[i+5], vectorized[i+6]
-					)+_heading(car)
-			var d := _dir_to_local(Vector2.UP.rotated(angle_radians))
+					)+car.global_rotation
 			draw_set_transform(
-				pos+car.global_position, d.angle(), 
+				pos+car.global_position, angle_radians-3.14/2, 
 				Vector2.ONE
 				)
 			# draw a 100x100 box centered at (0, 0) relative to the new canvas origin
@@ -1319,14 +1289,6 @@ func _draw_arrow(start: Vector2, end: Vector2, color: Color, width: float = 2.0)
 	
 	draw_line(end, left_wing, color, width)
 	draw_line(end, right_wing, color, width)
-
-
-func _rel_to_local(rel: Vector2) -> Vector2:
-	return to_local(car.global_position + rel.rotated(_heading(car)))
-
-func _dir_to_local(d: Vector2) -> Vector2:
-	return global_transform.affine_inverse().basis_xform(d)
-
 
 func _denormalize_raycast(value: float, max_dist: float, offset: int) -> float:
 	# inverse of _normalize_raycast(zero_range=true, inverse=true)

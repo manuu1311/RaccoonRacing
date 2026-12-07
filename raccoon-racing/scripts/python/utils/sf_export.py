@@ -8,7 +8,7 @@ import gymnasium as gym
 from sample_factory.model.actor_critic import create_actor_critic
 from sample_factory.utils.attr_dict import AttrDict
 
-CKPT = "/mnt/dump/dump-projects/Godot/RaccoonRacing/raccoon-racing/scripts/python/train/competitive/RaccoonRacing/checkpoint_p0/checkpoint_000141804_140054528.pth"
+CKPT = "/mnt/dump/dump-projects/Godot/RaccoonRacing/raccoon-racing/scripts/python/train/competitive/RaccoonRacing/checkpoint_p0/checkpoint_000122976_150020096.pth"
 BIN = "agent.bin"
 TOL = 1e-4
 STEPS = 40
@@ -38,7 +38,6 @@ model = create_actor_critic(cfg, obs_space, action_space)
 ckpt = torch.load(CKPT, map_location="cpu", weights_only=False)
 model.load_state_dict(ckpt["model"])
 model.eval()
-
 
 # ---------- Export agent.bin ----------
 sd = {k: v.detach().cpu().numpy() for k, v in model.state_dict().items()}

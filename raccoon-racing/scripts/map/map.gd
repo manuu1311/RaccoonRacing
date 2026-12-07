@@ -95,13 +95,6 @@ func _ready() -> void:
 func PlayersReadySignalEmit()->void:
 	PlayersReady.emit()
 
-func _lp(n: Node2D) -> Vector2:
-	return to_local(n.global_position)
-
-func _lr(n: Node2D) -> float:
-	return (global_transform.affine_inverse() * n.global_transform).get_rotation()
-	
-	
 func InitMap()->void:
 	prop_spawn_node=Node2D.new()
 	prop_spawn_node.name='Props'
@@ -129,10 +122,10 @@ func InitStartPos()->void:
 	var id:int=0
 	newmarker=get_node_or_null(PointsPath+'/Flags/StartPos'+str(id))
 	var WinPositionmarker:Marker2D=get_node_or_null(PointsPath+'/Flags/WinPos') as Marker2D
-	WinPosition=_lp(WinPositionmarker)
+	WinPosition=WinPositionmarker.global_position
 	while newmarker!=null:
-		StartPosArr.append(_lp(newmarker))
-		StartPosArrRot.append(_lr(newmarker))
+		StartPosArr.append(newmarker.global_position)
+		StartPosArrRot.append(newmarker.global_rotation)
 		id+=1
 		newmarker=get_node_or_null(PointsPath+'/Flags/StartPos'+str(id))
 	_empty_points()
@@ -184,13 +177,13 @@ func InitNormalWall()->void:
 					nextwall = get_node_or_null(markerpath+str(newwallid)) as Marker2D
 					if(nextwall!=null):
 						ed.AddLine(
-							_lp(currentwall).x,
-							_lp(currentwall).y,
-							_lp(nextwall).x,
-							_lp(nextwall).y,
+							currentwall.global_position.x,
+							currentwall.global_position.y,
+							nextwall.global_position.x,
+							nextwall.global_position.y
 							)
 						#add collision line
-						_add_segment(wall_body, _lp(currentwall),_lp(nextwall))
+						_add_segment(wall_body, currentwall.global_position, nextwall.global_position)
 						wallid = newwallid
 						break
 						
@@ -198,13 +191,13 @@ func InitNormalWall()->void:
 					
 				if(wallid != newwallid):
 					ed.AddLine(
-						_lp(currentwall).x,
-						_lp(currentwall).y,
-						_lp(firstwall).x,
-						_lp(firstwall).y,
+						currentwall.global_position.x,
+						currentwall.global_position.y,
+						firstwall.global_position.x,
+						firstwall.global_position.y
 						);
 					#add collision line
-					_add_segment(wall_body, _lp(currentwall),_lp(firstwall))
+					_add_segment(wall_body, currentwall.global_position, firstwall.global_position)
 					break
 
 
@@ -233,24 +226,24 @@ func InitJumpWall()->void:
 					_loc5_= get_node_or_null(markerpath+str(_loc3_)) as Marker2D
 					if(_loc5_!=null):
 						AddJumpEdLine(
-							_lp(_loc2_).x,
-							_lp(_loc2_).y,
-							_lp(_loc5_).x,
-							_lp(_loc5_).y,
+							_loc2_.global_position.x,
+							_loc2_.global_position.y,
+							_loc5_.global_position.x,
+							_loc5_.global_position.y
 							)
-						_add_segment(jumpwall_body, _lp(_loc2_),_lp(_loc5_))
+						_add_segment(jumpwall_body, _loc2_.global_position, _loc5_.global_position)
 						_loc4_ = _loc3_
 						
 						break
 					_loc3_ = _loc3_ + 1;
 				if(_loc4_ != _loc3_):
 					AddJumpEdLine(
-						_lp(_loc2_).x,
-						_lp(_loc2_).y,
-						_lp(_loc6_).x,
-						_lp(_loc6_).y,
+						_loc2_.global_position.x,
+						_loc2_.global_position.y,
+						_loc6_.global_position.x,
+						_loc6_.global_position.y
 						)
-					_add_segment(jumpwall_body, _lp(_loc2_),_lp(_loc6_))
+					_add_segment(jumpwall_body, _loc2_.global_position, _loc6_.global_position)
 					break;
 		_loc7_ = _loc7_ + 1;
 
@@ -291,10 +284,10 @@ func InitGrass() -> void:
 
 					if next != null:
 						edm.AddLine(
-							_lp(current).x,
-							_lp(current).y,
-							_lp(next).x,
-							_lp(next).y,
+							current.global_position.x,
+							current.global_position.y,
+							next.global_position.x,
+							next.global_position.y
 						)
 
 						grass_idx = next_idx
@@ -305,10 +298,10 @@ func InitGrass() -> void:
 
 				if grass_idx != next_idx:
 					edm.AddLine(
-						_lp(current).x,
-						_lp(current).y,
-						_lp(first_grass).x,
-						_lp(first_grass).y,
+						current.global_position.x,
+						current.global_position.y,
+						first_grass.global_position.x,
+						first_grass.global_position.y
 					)
 
 					# current.queue_free()
@@ -331,8 +324,8 @@ func InitGrass() -> void:
 		grass.rotation_degrees = 0
 
 		edm.AddRectangle(
-			_lp(grass).x,
-			_lp(grass).y,
+			grass.global_position.x,
+			grass.global_position.y,
 			grass.scale.x * grass.get_rect().size.x if grass.has_method("get_rect") else grass.size.x,
 			grass.scale.y * grass.get_rect().size.y if grass.has_method("get_rect") else grass.size.y,
 			rotation_deg
@@ -351,7 +344,7 @@ func InitPoints()->void:
 	while(ipoint < PointNum+1):
 		point = get_node_or_null(PointsPath+"/Points/point"+str(ipoint))
 		if(point!=null):
-			Points.append(_lp(point))
+			Points.append(point.global_position)
 		ipoint +=1
 	# find ai points
 	ai_points=[]
@@ -359,7 +352,7 @@ func InitPoints()->void:
 	while(ipoint < PointNum+1):
 		point = get_node_or_null(PointsPath+"/AIPoints/Point"+str(ipoint))
 		if(point!=null):
-			ai_points.append(_lp(point))
+			ai_points.append(point.global_position)
 		ipoint +=1
 
 	
@@ -379,7 +372,7 @@ func InitEventInMap()->void:
 			break;
 		var newprop:EventInMap=preload("res://Assets/Scenes/Screens/maps/Props/PropInMap.tscn").instantiate() as EventInMap
 		var scaled_size:Vector2 = (newprop.get_node("Sprite2D") as Sprite2D).texture.get_size() *0.7
-		newprop.setup(self,_lp(_loc2_).x,_lp(_loc2_).y,scaled_size.x,scaled_size.y,_loc2_.rotation_degrees)
+		newprop.setup(self,_loc2_.global_position.x,_loc2_.global_position.y,scaled_size.x,scaled_size.y,_loc2_.rotation_degrees)
 		_loc2_.rotation = 0.0;
 		empty_node.add_child(newprop)
 		newprop.name="PropInMap"+str(_loc3_)
@@ -398,7 +391,7 @@ func InitEventInMap()->void:
 		var scaled_size:Vector2=Vector2(87,89)
 		empty_node.add_child(newspeed)
 		newspeed.name="NewSpeed"+str(_loc3_)
-		newspeed.setup(self,_lp(_loc2_).x,_lp(_loc2_).y,scaled_size.x,scaled_size.y,_loc2_.rotation_degrees)
+		newspeed.setup(self,_loc2_.global_position.x,_loc2_.global_position.y,scaled_size.x,scaled_size.y,_loc2_.rotation_degrees)
 		_loc2_.rotation = 0;
 		Events.append(newspeed)
 		_loc3_ = _loc3_ + 1;
@@ -410,7 +403,7 @@ func InitEventInMap()->void:
 		var newbs:EventInMap=preload("res://Assets/Scenes/Screens/maps/Props/BsInMap.tscn").instantiate() as EventInMap
 		#hardcoded because its animated sprite2d
 		var scaled_size:Vector2 = (newbs.get_node("Sprite2D") as Sprite2D).texture.get_size()
-		newbs.setup(self,_lp(_loc2_).x,_lp(_loc2_).y,scaled_size.x,scaled_size.y,_loc2_.rotation_degrees)
+		newbs.setup(self,_loc2_.global_position.x,_loc2_.global_position.y,scaled_size.x,scaled_size.y,_loc2_.rotation_degrees)
 		newbs.name="BsInMap"+str(_loc3_)
 		newbs.IsActivated=true
 		_loc2_.rotation = 0;
@@ -427,7 +420,7 @@ func InitEventInMap()->void:
 		newmoo.name="MooInMap"+str(_loc3_)
 		newmoo.setup(self,true,true)
 		_loc2_.rotation = 0;
-		newmoo.global_position=_lp(_loc2_)
+		newmoo.global_position=_loc2_.global_position
 		_loc3_ = _loc3_ + 1;
 	_loc3_ = 0;
 	# empty node to organise hierarchy
@@ -441,7 +434,7 @@ func InitEventInMap()->void:
 		var newjump:EventInMap=preload("res://Assets/Scenes/Screens/maps/Props/JumpInMap.tscn").instantiate() as EventInMap
 		#hardcoded because its animated sprite2d
 		var scaled_size:Vector2 = (newjump.get_node("Sprite2D") as Sprite2D).texture.get_size()
-		newjump.setup(self,_lp(_loc2_).x,_lp(_loc2_).y,scaled_size.x,scaled_size.y,_loc2_.rotation_degrees)
+		newjump.setup(self,_loc2_.global_position.x,_loc2_.global_position.y,scaled_size.x,scaled_size.y,_loc2_.rotation_degrees)
 		_loc2_.rotation = 0;
 		empty_node.add_child(newjump)
 		Events.append(newjump)

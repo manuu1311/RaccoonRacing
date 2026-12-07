@@ -108,12 +108,12 @@ func UpdatePoint() -> void:
 		_loc4_ = car.map.Points[0]
 
 	# _loc6_ in flash: distance from car to NEXT waypoint
-	var tonext: float = _loc4_.distance_to(car_map_pos())
+	var tonext: float = _loc4_.distance_to(car.global_position)
 	# _loc5_ in flash: total distance between current waypoint and next waypoint
 	var between: float = car.map.Points[car.NowPointId].distance_to(_loc4_)
 	
 	@warning_ignore("narrowing_conversion")
-	distance = car.map.Points[car.NowPointId].distance_to(car_map_pos())
+	distance = car.map.Points[car.NowPointId].distance_to(car.global_position)
 
 	if car.NowPointId == 0 and !LapsLock:
 		alldistance = (Laps + 1) * 10000000 + car.NowPointId * 10000 + (10000 - distance)
@@ -264,12 +264,5 @@ func UseProp()->void:
 		PropValidated=false
 
 
-
 func can_use_prop_check()->bool:
 	return not car.isSleep and car.CanUseProp and !car.IsUsingProp
-
-
-
-
-func car_map_pos() -> Vector2:
-	return car.map.to_local(car.global_position)

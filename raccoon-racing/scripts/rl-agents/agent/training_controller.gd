@@ -27,14 +27,12 @@ func set_mode(new_mode:String)->void:
 func apply_mode()->void:
 	reward_handler.racing_reward_coefficient=1.0
 	reward_handler.disruptor_reward_coefficient=0.0
-	reward_handler.overtake_reward_bonus=1.1*7
+	reward_handler.overtake_reward_bonus=reward_handler.passive_penalty*7*7
 	reward_handler.state_penalty=4
 	reward_handler.propbox_reward=1.2
-	reward_handler.wallhit_penalty=0.5
+	reward_handler.wallhit_penalty=1.5
 	reward_handler.speed_bonus=0.02
-	reward_handler.speedpad_shaping=0.35
 	if mode=='curriculum':
-		(car.player as RLPlayer).reset_enabled=false
 		reward_handler.passive_penalty=0.5/35*5
 		if timer == null:
 			timer = Timer.new()
@@ -47,19 +45,19 @@ func apply_mode()->void:
 	elif mode=='early':
 		reward_handler.progress_reward_multiplier=0.0025
 		reward_handler.checkpoint_reward_bonus=1
-		reward_handler.passive_penalty=0.7/35*5
+		reward_handler.passive_penalty=0.8/35*5
 	elif mode=='mid':
 		reward_handler.progress_reward_multiplier=0.0025
 		reward_handler.checkpoint_reward_bonus=1
-		reward_handler.passive_penalty=0.7/35*5
+		reward_handler.passive_penalty=1
 	elif mode=='proppy':
 		reward_handler.progress_reward_multiplier=0.0025
 		reward_handler.checkpoint_reward_bonus=1
-		reward_handler.passive_penalty=0.7/35*5
+		reward_handler.passive_penalty=1.2/35*5
 	elif mode=='competitive':
 		reward_handler.progress_reward_multiplier=0.0025
 		reward_handler.checkpoint_reward_bonus=1
-		reward_handler.passive_penalty=0.7/35*5
+		reward_handler.passive_penalty=1.2/35*5
 	elif mode=='introduction':
 		reward_handler.racing_reward_coefficient=0.5
 		reward_handler.disruptor_reward_coefficient=0.5
