@@ -925,7 +925,6 @@ position = Vector2(11.697266, 1236.9764)
 position = Vector2(565.3933, 1377.53)
 
 [node name="Points" type="Node2D" parent="PointsHC" unique_id=2029648220]
-visible = false
 
 [node name="point0" type="Marker2D" parent="PointsHC/Points" unique_id=403549798]
 position = Vector2(-1856.0862, -881.96844)
@@ -943,16 +942,16 @@ position = Vector2(92.89899, -1115.6287)
 position = Vector2(1084.131, -989.7881)
 
 [node name="point5" type="Marker2D" parent="PointsHC/Points" unique_id=1236374698]
-position = Vector2(1651, -265)
+position = Vector2(1743, -127)
 
 [node name="point6" type="Marker2D" parent="PointsHC/Points" unique_id=66886470]
-position = Vector2(1704.8843, 299.69843)
+position = Vector2(1766, 298)
 
 [node name="point7" type="Marker2D" parent="PointsHC/Points" unique_id=509530314]
 position = Vector2(1779.6117, 909.11536)
 
 [node name="point8" type="Marker2D" parent="PointsHC/Points" unique_id=1306122960]
-position = Vector2(1149, 1220)
+position = Vector2(1157, 1257)
 
 [node name="point9" type="Marker2D" parent="PointsHC/Points" unique_id=1259241201]
 position = Vector2(1066, 1284)
@@ -961,7 +960,7 @@ position = Vector2(1066, 1284)
 position = Vector2(762, 1116)
 
 [node name="point11" type="Marker2D" parent="PointsHC/Points" unique_id=1960789721]
-position = Vector2(773.92413, 801.904)
+position = Vector2(809, 951)
 
 [node name="point12" type="Marker2D" parent="PointsHC/Points" unique_id=868068539]
 position = Vector2(-48.101227, 405.79852)
@@ -1172,7 +1171,7 @@ position = Vector2(1736.6553, -216.83508)
 position = Vector2(1771, 995)
 
 [node name="Point6" type="Marker2D" parent="PointsHC/AIPoints" unique_id=594851633]
-position = Vector2(1124.6611, 1290.6028)
+position = Vector2(1228, 1297)
 
 [node name="Point7" type="Marker2D" parent="PointsHC/AIPoints" unique_id=1905487481]
 position = Vector2(-1169.9948, 795.8538)

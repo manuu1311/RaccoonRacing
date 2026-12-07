@@ -125,6 +125,7 @@ var AiUsePropTime:int=0
 enum turnstate{IDLE,RIGHT,LEFT,FORWARD}
 var CurrentState:turnstate
 var IsAccelerating:bool
+signal speedpad_boosted()
 
 signal WallBump
 signal KartBump
@@ -383,7 +384,7 @@ func UpdateCarPos()->void:
 
 
 func UpdateViewMap()->void:
-	carViewInstance.position=map.offset+global_position*map.ScaledTimes
+	carViewInstance.position=map.offset+position*map.ScaledTimes
 	carViewInstance.rotation=rotation-PI/2
 
 func UpdateSpeed()->void:
@@ -445,7 +446,7 @@ func Jumping()->void:
 
 func GetHitCar()->void:
 	for playerinst:Player in GameData.PlayersArr:
-		if global_position.distance_squared_to(playerinst.car.global_position)<1800:
+		if position.distance_squared_to(playerinst.car.position)<1800:
 			if playerID < playerinst.PlayerID:
 				BeAttacked(playerinst.car)
 	#var overlapping_areas:Array[Area2D] = body.get_overlapping_areas()
@@ -594,7 +595,7 @@ func BeAttacked(who: Car)->void:
 	if(not(not isInvincibletemp and enemyInvincible)):
 		mySpeed = speed
 	#distance between cars
-	var dist:Vector2=global_position-who.global_position
+	var dist:Vector2=position-who.position
 	var distsq:float = dist.length_squared()
 	var spring:float = 0.005
 	if(distsq < 2000):
@@ -623,7 +624,7 @@ func ResolveAttackedCollisions(_own_id:int, other_id:int,newspeed:Vector2,newbs:
 		sounds.playBsSound()
 
 func Reset(newpos:Vector2,newangle:float)->void:
-	global_position=newpos
+	position=newpos
 	rotation=newangle
 	scale=Vector2(1,1)
 	visual.scale=Vector2(1,1)
@@ -807,7 +808,10 @@ func spawn_smoke(type:String, lr:bool)->void:
 			smokeinst.global_position=collisionPoints[3].global_position+Vector2(-5,-7)
 		smokeinst.scale=scale
 		smokeinst.rotation = rotation
-		
+	
+func speedpad_boost_emit():
+	speedpad_boosted.emit()
+	
 #manage water-related particles
 func Water()->void:
 	var targetpos:Vector2

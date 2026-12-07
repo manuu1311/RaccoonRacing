@@ -45,7 +45,7 @@ func UpdatePoint() -> void:
 	super()
 		
 	# go to next point
-	if (ai_points[current_point_id].distance_squared_to(car.global_position)
+	if (ai_points[current_point_id].distance_squared_to(car_map_pos())
 				<point_update_range_squared):
 		if reset_enabled:
 			ResetTimer.start()
@@ -100,7 +100,7 @@ func StartRace()->void:
 			ResetTimer=Timer.new()
 			car.add_child(ResetTimer)
 			ResetTimer.one_shot=true
-			ResetTimer.wait_time=20		
+			ResetTimer.wait_time=30		
 			ResetTimer.timeout.connect(_reset_car)
 		ResetTimer.start()
 
@@ -111,3 +111,4 @@ func _reset_car()->void:
 		car.Reset(newpos,0)
 		car.speed=Vector2(0,0)
 		ResetTimer.start()
+		agent.reward_handler.racing_accumulated_rew-=10

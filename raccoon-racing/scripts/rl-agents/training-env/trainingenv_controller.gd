@@ -34,6 +34,7 @@ var mode:String
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	Game.is_training=true
 	read_args()
 	apply_mode()
 	timer=Timer.new()
@@ -44,6 +45,9 @@ func _ready() -> void:
 	SetupPlayers()
 	setup_ready_signal.emit(GameData.PlayersArr[0].car,map)
 	GameStart()
+	if human_mode or testing_mode:
+		map.scale=Vector2(-1,1)
+		return
 	await get_tree().create_timer(2).timeout
 	var sync_node := SyncNode.new()
 	sync_node.control_mode = control_mode
@@ -65,6 +69,7 @@ func read_args()->void:
 	if testing_mode:
 		mode='competitive'
 		Game.is_training=false
+		GameData.AICanUseProp=false
 		return
 	var read_mode := (OS.get_environment("GODOT_MODE"))
 	if read_mode and read_mode in ['curriculum','early','mid','proppy','competitive','adversarial','transition']:
@@ -110,8 +115,8 @@ func apply_mode()->void:
 			print('proppy mode applied')
 		'competitive':
 			GameData.AICanUseProp=true
-			number_of_rl_learning=2
-			number_of_ai_learning=2
+			number_of_rl_learning=3
+			number_of_ai_learning=1
 			print('competitive mode applied')
 		'introduction':
 			GameData.AICanUseProp=true
@@ -240,7 +245,7 @@ func SetupPlayers()->void:
 	for i in range(number_of_ai_learning):
 		var newcar:Car=(load('res://Assets/Scenes/Screens/Car.tscn') as PackedScene).instantiate()
 		var newplayer:AIPlayer=AIPlayer.new(idx,Player.control_type.AI)
-		newplayer.AiReflect=10
+		newplayer.AiReflect=5
 		newplayer.charid=char_id
 		newplayer.racefinished.connect(_race_over)
 		GameData.PlayersArr.append(newplayer)
@@ -334,13 +339,17 @@ func _reset_env()->void:
 		player.car.CharID=newcharid
 	# clear map and player status
 	_clear_map()
+	# randomly mirror map
+	var scalex:=[-1,1].pick_random() as int
+	var scaley:=[-1,1].pick_random() as int
+	map.scale=Vector2(scalex,scaley)
 	# restart cars
 	_start_players()
 	# reset agents
 	_reset_agents()
 	timer.start(timer_duration)
 	# randomly enable or disable props in competitive
-	if mode=='competitive':
+	if mode in ['competitive','proppy']:
 		if randf()>0.5:
 			GameData.AICanUseProp=true
 		else:

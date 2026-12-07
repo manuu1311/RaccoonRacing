@@ -15,6 +15,8 @@ var rl_player:RLPlayer
 @export var propbox_reward:float=0.0
 @export var wallhit_penalty:float=0.0
 @export var speed_bonus:float=0.0
+@export var speedpad_shaping:float=0.0
+
 
 var current_checkpoint_id:int
 var current_distance:float
@@ -27,14 +29,13 @@ var streak_length:=7
 var bs_prev:=false
 var bsex_prev:=0
 var propid_prev:=0
-var wallhit_accumulated_rew:=0.0
+var racing_accumulated_rew:=0.0
 # --------disruptor reward-----------
 var target_car:Car
 var target_bs_prev:=false
 var target_bsex_prev:=0
 var target_propid_prev:=0
-var target_collided_accumulated_rew:=0.0
-var target_propuse_accumulated_rew:=0.0
+var disruptor_accumulated_rew:=0.0
 # multipliers
 var collision_bonus:=1.0
 var target_progress_multiplier:=0.05
@@ -50,6 +51,8 @@ func _ready() -> void:
 		target_car=GameData.PlayersArr[rl_player.disruptor_target].car
 		target_car.WallBump.connect(on_collided_car)
 	car.WallBump.connect(_on_wall_hit)
+	car.speedpad_boosted.connect(_add_speedpad_shaping)
+	
 
 
 func reset()->void:
@@ -61,18 +64,17 @@ func reset()->void:
 	bs_prev=false
 	bsex_prev=0
 	propid_prev=0
-	wallhit_accumulated_rew=0.0
+	racing_accumulated_rew=0.0
 	# target
 	target_bs_prev=false
 	target_bsex_prev=0
 	target_propid_prev=0
-	target_collided_accumulated_rew=0.0
-	target_propuse_accumulated_rew=0.0
+	disruptor_accumulated_rew=0.0
 
 func get_reward(mode:String) -> float:
 	var rew:=0.0
 	rew+=racing_reward_coefficient*_get_racing_reward(mode)
-	rew+=racing_reward_coefficient*_get_disruptor_reward(mode)
+	rew+=disruptor_reward_coefficient*_get_disruptor_reward(mode)
 	return rew
 
 
@@ -153,6 +155,9 @@ func get_state_penalty()->float:
 	bs_prev=car.bs
 	return rew
 
+func _add_speedpad_shaping()->void:
+	racing_accumulated_rew+=speedpad_shaping
+
 func get_propbox_shaping()->float:
 	var rew:=0.0
 	# if inventory was empty and now has an item
@@ -162,12 +167,12 @@ func get_propbox_shaping()->float:
 	return rew
 
 func get_wall_penalty()->float:
-	var rew:=wallhit_accumulated_rew
-	wallhit_accumulated_rew=0.0
+	var rew:=racing_accumulated_rew
+	racing_accumulated_rew=0.0
 	return rew
 	
 func _on_wall_hit(speed_lost:float)->void:
-	wallhit_accumulated_rew-=clampf(abs(speed_lost) / 15.0, 0.0, 1.0)*wallhit_penalty
+	racing_accumulated_rew-=clampf(abs(speed_lost) / 15.0, 0.0, 1.0)*wallhit_penalty
 
 func add_win_reward()->float:
 	return win_reward_bonus
@@ -193,13 +198,13 @@ func _get_target_state_reward()->float:
 	return 0.0
 	
 func _get_accumulated_collision_reward()->float:
-	var rew:=target_collided_accumulated_rew
-	target_collided_accumulated_rew=0.0
+	var rew:=disruptor_accumulated_rew
+	disruptor_accumulated_rew=0.0
 	return rew
 
 func _get_accumulated_prop_reward()->float:
-	var rew:=target_propuse_accumulated_rew
-	target_propuse_accumulated_rew=0.0
+	var rew:=disruptor_accumulated_rew
+	disruptor_accumulated_rew=0.0
 	return rew
 	
 func get_disruptor_propbox_shaping()->float:
@@ -218,7 +223,7 @@ func on_collided_car(knockback:float,id:int)->void:
 	# if agent has star, or target is shrinked, collision is devastating
 	if car.isInvincible or target_car.isSmallState:
 		multiplier=3.0
-	target_collided_accumulated_rew+=clampf(abs(knockback) / 15.0, 0.0, 1.0)*multiplier*collision_bonus
+	disruptor_accumulated_rew+=clampf(abs(knockback) / 15.0, 0.0, 1.0)*multiplier*collision_bonus
 		
 
 func on_prop_used()->void:
@@ -227,25 +232,25 @@ func on_prop_used()->void:
 		1:
 			# car "close enough"
 			if car.global_position.distance_squared_to(target_car.global_position)<900:
-				target_propuse_accumulated_rew+=adversarial_prop_use
+				disruptor_accumulated_rew+=adversarial_prop_use
 		# sleep
 		2:
 			if not target_car.isInvincible:
-				target_propuse_accumulated_rew+=adversarial_prop_use*2
+				disruptor_accumulated_rew+=adversarial_prop_use*2
 		# red missile
 		5:
 			# if target is first
 			if target_car.player.OrderId==0:
-				target_propuse_accumulated_rew+=adversarial_prop_use
+				disruptor_accumulated_rew+=adversarial_prop_use
 		# blue missile
 		6:
 			# if target is the one in front
 			if target_car.player.OrderId==rl_player.OrderId+1:
-				target_propuse_accumulated_rew+=adversarial_prop_use
+				disruptor_accumulated_rew+=adversarial_prop_use
 		# star
 		9:
 			# car "close enough"
 			if car.global_position.distance_squared_to(target_car.global_position)<900:
-				target_propuse_accumulated_rew+=adversarial_prop_use
+				disruptor_accumulated_rew+=adversarial_prop_use
 		_:
 			return

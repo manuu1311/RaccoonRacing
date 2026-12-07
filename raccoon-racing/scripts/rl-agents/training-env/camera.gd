@@ -24,10 +24,18 @@ func setup(carinst:Car,mapinst:Map) -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
-	if fcsCar!=null:
-		camera.zoom=Vector2.ONE*(1 - fcsCar.jumpCurrheight * 0.005)
-		SetSceneAngleExpand(fcsCar.global_position,fcsCar.rotation-PI/2)
-		SceneCenterMoveToPos()
+	if fcsCar == null:
+		return
+	camera.zoom = Vector2.ONE * (1 - fcsCar.jumpCurrheight * 0.005)
+	var ahead := fcsCar.global_transform.basis_xform(Vector2.UP).normalized() * 200.0
+	SceneAngleMoveExpandNowPos = SceneAngleMoveExpandNowPos.lerp(ahead, MoveSceneAngleSpeed / 8.0)
+	SetCenterPos(fcsCar.global_position + SceneAngleMoveExpandNowPos)
+	SceneCenterMoveToPos()
+
+func snap_to_car() -> void:
+	SceneAngleMoveExpandNowPos = fcsCar.global_transform.basis_xform(Vector2.UP).normalized() * 200.0
+	SetCenterPos(fcsCar.global_position + SceneAngleMoveExpandNowPos)
+	camera.global_position = scenecenterpos
 
 
 func SetCenterPos(nowPos:Vector2)->void:

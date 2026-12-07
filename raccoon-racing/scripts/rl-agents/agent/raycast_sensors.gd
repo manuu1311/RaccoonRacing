@@ -26,10 +26,10 @@ class_name CustomRaycastObs
 @export var rays_angles := [
 	0,
 	15,30,45,60,75,90,
-	105,120,150,
+	120,150,
 	180,
 	-15,-30,-45,-60,-75,-90,
-	-105,-120,-150,
+	-120,-150,
 	]:
 	get:
 		return rays_angles
