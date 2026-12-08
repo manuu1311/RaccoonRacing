@@ -44,6 +44,8 @@ func _ready() -> void:
 	SetupPlayers()
 	setup_ready_signal.emit(GameData.PlayersArr[0].car,map)
 	GameStart()
+	if human_mode or testing_mode:
+		return
 	await get_tree().create_timer(2).timeout
 	var sync_node := SyncNode.new()
 	sync_node.control_mode = control_mode
@@ -65,6 +67,7 @@ func read_args()->void:
 	if testing_mode:
 		mode='competitive'
 		Game.is_training=false
+		GameData.AICanUseProp=false
 		return
 	var read_mode := (OS.get_environment("GODOT_MODE"))
 	if read_mode and read_mode in ['curriculum','early','mid','proppy','competitive','adversarial','transition']:
@@ -110,8 +113,8 @@ func apply_mode()->void:
 			print('proppy mode applied')
 		'competitive':
 			GameData.AICanUseProp=true
-			number_of_rl_learning=2
-			number_of_ai_learning=2
+			number_of_rl_learning=3
+			number_of_ai_learning=1
 			print('competitive mode applied')
 		'introduction':
 			GameData.AICanUseProp=true

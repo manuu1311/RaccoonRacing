@@ -128,6 +128,7 @@ var IsAccelerating:bool
 
 signal WallBump
 signal KartBump
+signal speedpad_boosted()
 
 func setup(gamemap:Map,id:int,_control:bool,playerinst:Player) -> void:
 	map=gamemap
@@ -621,6 +622,9 @@ func ResolveAttackedCollisions(_own_id:int, other_id:int,newspeed:Vector2,newbs:
 		bs=newbs
 	if bs:
 		sounds.playBsSound()
+
+func speedpad_boost_emit():
+	speedpad_boosted.emit()
 
 func Reset(newpos:Vector2,newangle:float)->void:
 	global_position=newpos
