@@ -31,6 +31,8 @@ var bsex_prev:=0
 var propid_prev:=0
 var racing_accumulated_rew:=0.0
 # --------disruptor reward-----------
+# previous prop id state for disruptor
+var propid_prev_disruptor:=0
 var target_car:Car
 var target_bs_prev:=false
 var target_bsex_prev:=0
@@ -49,7 +51,8 @@ func _ready() -> void:
 	rl_player=car.player as RLPlayer
 	if rl_player.is_adversarial_agent():
 		target_car=GameData.PlayersArr[rl_player.disruptor_target].car
-		target_car.WallBump.connect(on_collided_car)
+		target_car.KartBump.connect(on_collided_car)
+		rl_player.prop_used.connect(on_prop_used)
 	car.WallBump.connect(_on_wall_hit)
 	car.speedpad_boosted.connect(_add_speedpad_shaping)
 	
@@ -64,6 +67,7 @@ func reset()->void:
 	bs_prev=false
 	bsex_prev=0
 	propid_prev=0
+	propid_prev_disruptor=0
 	racing_accumulated_rew=0.0
 	# target
 	target_bs_prev=false
@@ -187,22 +191,24 @@ func _get_disruptor_reward(_mode:String)->float:
 	rew+=_get_target_progress_reward()
 	rew+=_get_target_state_reward()
 	rew+=_get_accumulated_collision_reward()
-	rew+=_get_accumulated_prop_reward()
 	rew+=get_disruptor_propbox_shaping()
 	return rew
+	
 # reward if target progress has not advanced
 func _get_target_progress_reward()->float:
 	return 0.0
 # reward if negative states are applied
 func _get_target_state_reward()->float:
-	return 0.0
+	var rew:=0.0
+	rew+=maxf(0,(target_car.bsex-target_bsex_prev)/100.0)*target_state_bonus
+	if not target_bs_prev and target_car.bs:
+		rew+=target_state_bonus*0.5
+	# if sleep uses its own flag, add the same edge detection here
+	target_bsex_prev=target_car.bsex
+	target_bs_prev=target_car.bs
+	return rew
 	
 func _get_accumulated_collision_reward()->float:
-	var rew:=disruptor_accumulated_rew
-	disruptor_accumulated_rew=0.0
-	return rew
-
-func _get_accumulated_prop_reward()->float:
 	var rew:=disruptor_accumulated_rew
 	disruptor_accumulated_rew=0.0
 	return rew
@@ -210,9 +216,9 @@ func _get_accumulated_prop_reward()->float:
 func get_disruptor_propbox_shaping()->float:
 	var rew:=0.0
 	# if inventory was empty and now has an item
-	if propid_prev==0 and car.NowPorpId!=0:
+	if propid_prev_disruptor==0 and car.NowPorpId!=0:
 		rew+= adversarial_prop_shaping
-	propid_prev=car.NowPorpId
+	propid_prev_disruptor=car.NowPorpId
 	return rew
 
 func on_collided_car(knockback:float,id:int)->void:
@@ -222,7 +228,7 @@ func on_collided_car(knockback:float,id:int)->void:
 	var multiplier:=1.0
 	# if agent has star, or target is shrinked, collision is devastating
 	if car.isInvincible or target_car.isSmallState:
-		multiplier=3.0
+		multiplier=5.0
 	disruptor_accumulated_rew+=clampf(abs(knockback) / 15.0, 0.0, 1.0)*multiplier*collision_bonus
 		
 
@@ -245,12 +251,12 @@ func on_prop_used()->void:
 		# blue missile
 		6:
 			# if target is the one in front
-			if target_car.player.OrderId==rl_player.OrderId+1:
+			if target_car.player.OrderId==rl_player.OrderId-1:
 				disruptor_accumulated_rew+=adversarial_prop_use
 		# star
 		9:
 			# car "close enough"
-			if car.global_position.distance_squared_to(target_car.global_position)<900:
+			if car.global_position.distance_squared_to(target_car.global_position)<25000:
 				disruptor_accumulated_rew+=adversarial_prop_use
 		_:
 			return
