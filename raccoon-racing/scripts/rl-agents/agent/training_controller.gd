@@ -27,12 +27,12 @@ func set_mode(new_mode:String)->void:
 func apply_mode()->void:
 	reward_handler.racing_reward_coefficient=1.0
 	reward_handler.disruptor_reward_coefficient=0.0
-	reward_handler.overtake_reward_bonus=1.1*7
-	reward_handler.state_penalty=4
+	reward_handler.overtake_reward_bonus=1.0*7
+	reward_handler.state_penalty=3
 	reward_handler.propbox_reward=1.2
 	reward_handler.wallhit_penalty=0.5
 	reward_handler.speed_bonus=0.02
-	reward_handler.speedpad_shaping=0.35
+	reward_handler.speedpad_shaping=0.15
 	if mode=='curriculum':
 		(car.player as RLPlayer).reset_enabled=false
 		reward_handler.passive_penalty=0.5/35*5

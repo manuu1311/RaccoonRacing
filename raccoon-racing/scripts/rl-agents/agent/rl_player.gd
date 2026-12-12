@@ -100,7 +100,7 @@ func StartRace()->void:
 			ResetTimer=Timer.new()
 			car.add_child(ResetTimer)
 			ResetTimer.one_shot=true
-			ResetTimer.wait_time=20		
+			ResetTimer.wait_time=35		
 			ResetTimer.timeout.connect(_reset_car)
 		ResetTimer.start()
 

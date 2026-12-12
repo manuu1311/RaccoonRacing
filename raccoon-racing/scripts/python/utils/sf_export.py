@@ -8,7 +8,7 @@ import gymnasium as gym
 from sample_factory.model.actor_critic import create_actor_critic
 from sample_factory.utils.attr_dict import AttrDict
 
-CKPT = "/mnt/dump/dump-projects/Godot/RaccoonRacing/raccoon-racing/scripts/python/train/competitive/RaccoonRacing/checkpoint_p0/checkpoint_000122976_150020096.pth"
+CKPT = "/mnt/dump/dump-projects/Godot/RaccoonRacing/raccoon-racing/scripts/python/train/competitive/RaccoonRacing/checkpoint_p0/checkpoint_000200400_300060672.pth"
 BIN = "agent.bin"
 TOL = 1e-4
 STEPS = 40

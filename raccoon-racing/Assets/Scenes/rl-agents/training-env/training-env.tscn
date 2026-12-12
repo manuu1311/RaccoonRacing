@@ -5,8 +5,8 @@
 
 [node name="TrainingEnv" type="Node2D" unique_id=1939950298]
 script = ExtResource("1_mbx5o")
-map_id = 2
-char_id = 5
+number_of_ai_learning = 3
+char_id = 6
 timer_duration = 240
 testing_mode = true
 

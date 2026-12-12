@@ -244,11 +244,11 @@ python curriculum_sf.py \
         --train_dir=train/competitive \
         --speedup=1 \
         --device=cpu \
-        --learning_rate=3e-4 \
+        --learning_rate=1e-4 \
         --lr_schedule=kl_adaptive_minibatch \
         --lr_adaptive_min=0.000001 \
-        --lr_adaptive_max=5e-4 \
-        --exploration_loss_coeff=0.005 \
+        --lr_adaptive_max=1e-4 \
+        --exploration_loss_coeff=0.0001 \
         --gamma=0.995 \
         --batch_size=8192 \
         --num_epochs=3 \
@@ -269,5 +269,5 @@ python curriculum_sf.py \
         --viz \
         --env_speedup=3 \
         --training_mode=competitive \
-        --train_for_env_steps=170_000_000
+        --train_for_env_steps=300_000_000
 ```
