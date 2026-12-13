@@ -266,6 +266,13 @@ func SetupPlayers()->void:
 	GameData.Ranking=GameData.OrderInfo
 	for player:Player in GameData.PlayersArr:
 		print(player.PlayerID)
+	
+	# for disruptor agent
+	if mode in ['transition', 'adversarial']:
+		# set target 
+		(GameData.PlayersArr[0] as RLPlayer).disruptor_target=1
+		# connect target race finish to episode end
+		GameData.PlayersArr[1].racefinished.connect(_handle_reset_sequence)
 
 ## Set global GameData variables
 func SetVars(mapid:int,numlaps:int,ishovercraft:bool)->void:

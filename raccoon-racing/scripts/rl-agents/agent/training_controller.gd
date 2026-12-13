@@ -60,12 +60,16 @@ func apply_mode()->void:
 		reward_handler.progress_reward_multiplier=0.0025
 		reward_handler.checkpoint_reward_bonus=1
 		reward_handler.passive_penalty=0.7/35*5
-	elif mode=='introduction':
+	elif mode=='transition':
 		reward_handler.racing_reward_coefficient=0.5
 		reward_handler.disruptor_reward_coefficient=0.5
+		# reward the longer the target takes to finish
+		reward_handler.passive_penalty=-0.3/35
 	elif mode=='adversarial':
-		reward_handler.racing_reward_coefficient=0.0
+		reward_handler.racing_reward_coefficient=0.15
 		reward_handler.disruptor_reward_coefficient=1.0
+		# reward the longer the target takes to finish
+		reward_handler.passive_penalty=-0.3/35
 
 func timer_restart()->void:
 	timer.start(idle_timer_duration)

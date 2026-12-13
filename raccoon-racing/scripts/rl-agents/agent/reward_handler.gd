@@ -39,12 +39,16 @@ var target_bsex_prev:=0
 var target_propid_prev:=0
 var disruptor_accumulated_rew:=0.0
 # multipliers
-var collision_bonus:=1.0
-var target_progress_multiplier:=0.05
-var target_state_bonus:=5.0
-var adversarial_prop_shaping:=2.0
+var collision_bonus:=0.2
+var target_progress_multiplier:=0.1
+var target_state_bonus:=3.0
+var adversarial_prop_shaping:=0.4
 var adversarial_prop_use:=1.0
-
+# target progress tracking vars
+var target_pt:=0
+var target_dist_prev:=0.0
+var slow_full:=0.4        # ~3 px/s: at or below this -> full bonus
+var slow_zero:=1.2        # ~8 px/s: at or above this -> no bonus
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -74,11 +78,16 @@ func reset()->void:
 	target_bsex_prev=0
 	target_propid_prev=0
 	disruptor_accumulated_rew=0.0
+	# target tracking
+	target_pt=0
+	target_dist_prev=_target_dist()
 
 func get_reward(mode:String) -> float:
 	var rew:=0.0
 	rew+=racing_reward_coefficient*_get_racing_reward(mode)
 	rew+=disruptor_reward_coefficient*_get_disruptor_reward(mode)
+	# passive reward
+	rew+=_get_passive_reward(mode)
 	return rew
 
 
@@ -100,8 +109,6 @@ func _get_racing_reward(mode:String)->float:
 
 	# check for agent progress
 	rew+=_get_progress_reward()
-	# passive reward
-	rew+=_get_passive_reward(mode)
 	rew+=get_wall_penalty()
 	rew+=get_state_penalty()
 	rew+=get_propbox_shaping()
@@ -119,6 +126,8 @@ func _get_passive_reward(mode:String)->float:
 		# passive penalty scaled by track position 
 		# 0 for first player, 3x for last player
 		rew-=passive_penalty*(1.0 + 0.25 * car.player.OrderId)
+	elif mode in ['transition','adversarial']:
+		return passive_penalty
 	return rew
 	
 func _get_progress_reward()->float:
@@ -194,9 +203,13 @@ func _get_disruptor_reward(_mode:String)->float:
 	rew+=get_disruptor_propbox_shaping()
 	return rew
 	
-# reward if target progress has not advanced
+# reward if the target is (almost) stationary
 func _get_target_progress_reward()->float:
-	return 0.0
+	var progress:=_update_target_progress()
+	# 1 if stalled or pushed backwards, 0 at normal pace, linear in between
+	var k:=clampf((slow_zero-progress)/(slow_zero-slow_full),0.0,1.0)
+	return k*target_progress_multiplier
+	
 # reward if negative states are applied
 func _get_target_state_reward()->float:
 	var rew:=0.0
@@ -228,7 +241,7 @@ func on_collided_car(knockback:float,id:int)->void:
 	var multiplier:=1.0
 	# if agent has star, or target is shrinked, collision is devastating
 	if car.isInvincible or target_car.isSmallState:
-		multiplier=5.0
+		multiplier=20.0
 	disruptor_accumulated_rew+=clampf(abs(knockback) / 15.0, 0.0, 1.0)*multiplier*collision_bonus
 		
 
@@ -237,7 +250,7 @@ func on_prop_used()->void:
 		# star
 		1:
 			# car "close enough"
-			if car.global_position.distance_squared_to(target_car.global_position)<900:
+			if car.global_position.distance_squared_to(target_car.global_position)<250000:
 				disruptor_accumulated_rew+=adversarial_prop_use
 		# sleep
 		2:
@@ -253,10 +266,26 @@ func on_prop_used()->void:
 			# if target is the one in front
 			if target_car.player.OrderId==rl_player.OrderId-1:
 				disruptor_accumulated_rew+=adversarial_prop_use
-		# star
 		9:
 			# car "close enough"
-			if car.global_position.distance_squared_to(target_car.global_position)<25000:
+			if car.global_position.distance_squared_to(target_car.global_position)<250000:
 				disruptor_accumulated_rew+=adversarial_prop_use
 		_:
 			return
+
+
+
+#region target progress tracking
+func _update_target_progress()->float:
+	var d:=_target_dist()
+	var progress:=target_dist_prev-d
+	if d*d<rl_player.point_update_range_squared:
+		target_pt=(target_pt+1)%rl_player.ai_points.size()
+		d=_target_dist()
+	target_dist_prev=d
+	return progress
+
+func _target_dist()->float:
+	return target_car.global_position.distance_to(rl_player.ai_points[target_pt])
+	
+#endregion
