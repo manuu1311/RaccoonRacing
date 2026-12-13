@@ -9,6 +9,7 @@ var input_action:Array[bool]
 var finished: bool = false
 var last_obs: PackedFloat32Array
 var should_add_win_bonus:bool=false
+var pending_terminal := 0.0
 var total_reward_debug:float=0.0
 var mode:String
 var timer:Timer
@@ -33,6 +34,8 @@ func apply_mode()->void:
 	reward_handler.wallhit_penalty=0.5
 	reward_handler.speed_bonus=0.02
 	reward_handler.speedpad_shaping=0.15
+	reward_handler.progress_reward_multiplier=0.0025
+	reward_handler.checkpoint_reward_bonus=1
 	if mode=='curriculum':
 		(car.player as RLPlayer).reset_enabled=false
 		reward_handler.passive_penalty=0.5/35*5
@@ -63,13 +66,17 @@ func apply_mode()->void:
 	elif mode=='transition':
 		reward_handler.racing_reward_coefficient=0.5
 		reward_handler.disruptor_reward_coefficient=0.5
+		# disable penalty for timeout reset
+		reward_handler.idle_reward_penalty=0.0
 		# reward the longer the target takes to finish
-		reward_handler.passive_penalty=-0.3/35
+		reward_handler.passive_penalty=-0.0
 	elif mode=='adversarial':
 		reward_handler.racing_reward_coefficient=0.15
 		reward_handler.disruptor_reward_coefficient=1.0
+		# disable penalty for timeout reset
+		reward_handler.idle_reward_penalty=0.0
 		# reward the longer the target takes to finish
-		reward_handler.passive_penalty=-0.3/35
+		reward_handler.passive_penalty=-0.0
 
 func timer_restart()->void:
 	timer.start(idle_timer_duration)
@@ -91,12 +98,17 @@ func get_obs() -> Dictionary:
 
 func get_reward() -> float:
 	if finished:
+		var r := pending_terminal
+		pending_terminal = 0.0
 		if should_add_win_bonus:
-			should_add_win_bonus=false
-			return reward_handler.add_win_reward()
-		return 0.0
-	reward+=reward_handler.get_reward(mode)
-	total_reward_debug+=reward
+			should_add_win_bonus = false
+			r += reward_handler.add_win_reward()
+		return r
+	reward += reward_handler.get_reward(mode)
+	if pending_terminal != 0.0:
+		reward += pending_terminal
+		pending_terminal = 0.0
+	total_reward_debug += reward
 	return reward
 
 func get_action_space() -> Dictionary:
@@ -131,6 +143,10 @@ func set_action(action:Dictionary) -> void:
 
 # episode ended
 func _end_episode()->void:
+	if mode in ['introduction', 'adversarial']:
+		pending_terminal = reward_handler.get_terminal_reward()
+	else:
+		pending_terminal = 0.0
 	total_reward_debug=0.0
 	done=true
 	finished=false

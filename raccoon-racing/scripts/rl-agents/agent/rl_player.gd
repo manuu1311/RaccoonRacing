@@ -111,3 +111,7 @@ func _reset_car()->void:
 		car.Reset(newpos,0)
 		car.speed=Vector2(0,0)
 		ResetTimer.start()
+
+func set_disruptor_target(new_target:int)->void:
+	disruptor_target=new_target
+	agent.observation_handler.target_player=disruptor_target

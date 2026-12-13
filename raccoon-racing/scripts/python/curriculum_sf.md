@@ -271,3 +271,83 @@ python curriculum_sf.py \
         --training_mode=competitive \
         --train_for_env_steps=300_000_000
 ```
+
+
+## 7. Transition to adversarial
+Production/general training setup using multiple workers, RNN memory, and larger step limits.
+
+```bash
+python curriculum_sf.py \
+        --env=gdrl \
+        --env_path=/mnt/dump/dump-projects/Godot/RaccoonRacing/github-data/misc/tmp/rl-training.x86_64 \
+        --experiment_name=RaccoonRacing \
+        --train_dir=train/transition \
+        --speedup=1 \
+        --device=cpu \
+        --learning_rate=5e-5 \
+        --lr_schedule=kl_adaptive_minibatch \
+        --lr_adaptive_min=0.000001 \
+        --lr_adaptive_max=5e-5 \
+        --exploration_loss_coeff=0.005 \
+        --gamma=0.995 \
+        --batch_size=8192 \
+        --num_epochs=3 \
+        --rollout=64 \
+        --encoder_mlp_layers 256 256 \
+        --nonlinearity=relu \
+        --worker_num_splits=1 \
+        --serial_mode=False \
+        --async_rl=True \
+        --restart_behavior=resume \
+        --use_rnn=True \
+        --rnn_type=lstm \
+        --rnn_size=128 \
+        --recurrence=64 \
+        --decoder_mlp_layers 128 \
+        --num_workers=16 \
+        --num_envs_per_worker=1 \
+        --viz \
+        --env_speedup=3 \
+        --training_mode=transition \
+        --train_for_env_steps=310_000_000
+```
+
+
+## 7. Full adversarial
+Production/general training setup using multiple workers, RNN memory, and larger step limits.
+
+```bash
+python curriculum_sf.py \
+        --env=gdrl \
+        --env_path=/mnt/dump/dump-projects/Godot/RaccoonRacing/github-data/misc/tmp/rl-training.x86_64 \
+        --experiment_name=RaccoonRacing \
+        --train_dir=train/adversarial \
+        --speedup=1 \
+        --device=cpu \
+        --learning_rate=1e-4 \
+        --lr_schedule=kl_adaptive_minibatch \
+        --lr_adaptive_min=0.000001 \
+        --lr_adaptive_max=1e-4 \
+        --exploration_loss_coeff=0.005 \
+        --gamma=0.995 \
+        --batch_size=8192 \
+        --num_epochs=3 \
+        --rollout=64 \
+        --encoder_mlp_layers 256 256 \
+        --nonlinearity=relu \
+        --worker_num_splits=1 \
+        --serial_mode=False \
+        --async_rl=True \
+        --restart_behavior=resume \
+        --use_rnn=True \
+        --rnn_type=lstm \
+        --rnn_size=128 \
+        --recurrence=64 \
+        --decoder_mlp_layers 128 \
+        --num_workers=16 \
+        --num_envs_per_worker=1 \
+        --viz \
+        --env_speedup=3 \
+        --training_mode=adversarial \
+        --train_for_env_steps=310_000_000
+```

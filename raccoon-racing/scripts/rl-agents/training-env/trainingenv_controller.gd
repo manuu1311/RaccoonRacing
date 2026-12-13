@@ -116,7 +116,7 @@ func apply_mode()->void:
 			number_of_rl_learning=3
 			number_of_ai_learning=1
 			print('competitive mode applied')
-		'introduction':
+		'transition':
 			GameData.AICanUseProp=true
 			number_of_rl_learning=1
 			number_of_ai_learning=3
@@ -245,6 +245,9 @@ func SetupPlayers()->void:
 		var newplayer:AIPlayer=AIPlayer.new(idx,Player.control_type.AI)
 		newplayer.AiReflect=10
 		newplayer.charid=char_id
+		# different char id for disruptor target
+		if mode in ['transition','adversarial'] and idx==1:
+			newplayer.charid=3
 		newplayer.racefinished.connect(_race_over)
 		GameData.PlayersArr.append(newplayer)
 		newcar.setup(map,newplayer.PlayerID,true,newplayer)
@@ -270,9 +273,11 @@ func SetupPlayers()->void:
 	# for disruptor agent
 	if mode in ['transition', 'adversarial']:
 		# set target 
-		(GameData.PlayersArr[0] as RLPlayer).disruptor_target=1
+		(GameData.PlayersArr[0] as RLPlayer).set_disruptor_target(1)
 		# connect target race finish to episode end
-		GameData.PlayersArr[1].racefinished.connect(_handle_reset_sequence)
+		GameData.PlayersArr[1].racefinished.connect(func(_id:int)->void: _handle_reset_sequence())
+		# set up reward handler for the disruptor
+		training_controllers[0].reward_handler.setup_disruptor()
 
 ## Set global GameData variables
 func SetVars(mapid:int,numlaps:int,ishovercraft:bool)->void:

@@ -47,20 +47,21 @@ var adversarial_prop_use:=1.0
 # target progress tracking vars
 var target_pt:=0
 var target_dist_prev:=0.0
-var slow_full:=0.4        # ~3 px/s: at or below this -> full bonus
-var slow_zero:=1.2        # ~8 px/s: at or above this -> no bonus
+var slow_full:=10.0        # ~3.2 px/s: at or below this -> full bonus
+var slow_zero:=50.0        # ~8.5 px/s: at or above this -> no bonus
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	rl_player=car.player as RLPlayer
-	if rl_player.is_adversarial_agent():
-		target_car=GameData.PlayersArr[rl_player.disruptor_target].car
-		target_car.KartBump.connect(on_collided_car)
-		rl_player.prop_used.connect(on_prop_used)
 	car.WallBump.connect(_on_wall_hit)
 	car.speedpad_boosted.connect(_add_speedpad_shaping)
 	
 
+func setup_disruptor() -> void:
+	target_car = GameData.PlayersArr[rl_player.disruptor_target].car
+	target_car.KartBump.connect(on_collided_car)
+	rl_player.prop_used.connect(on_prop_used)
+	target_dist_prev = _target_dist()
 
 func reset()->void:
 	current_checkpoint_id = rl_player.current_point_id
@@ -73,19 +74,21 @@ func reset()->void:
 	propid_prev=0
 	propid_prev_disruptor=0
 	racing_accumulated_rew=0.0
-	# target
-	target_bs_prev=false
-	target_bsex_prev=0
-	target_propid_prev=0
-	disruptor_accumulated_rew=0.0
-	# target tracking
-	target_pt=0
-	target_dist_prev=_target_dist()
+	if rl_player.is_adversarial_agent():
+		# target
+		target_bs_prev=false
+		target_bsex_prev=0
+		target_propid_prev=0
+		disruptor_accumulated_rew=0.0
+		# target tracking
+		target_pt=0
+		target_dist_prev=_target_dist()
 
 func get_reward(mode:String) -> float:
 	var rew:=0.0
 	rew+=racing_reward_coefficient*_get_racing_reward(mode)
-	rew+=disruptor_reward_coefficient*_get_disruptor_reward(mode)
+	if disruptor_reward_coefficient > 0.0:
+		rew+=disruptor_reward_coefficient*_get_disruptor_reward(mode)
 	# passive reward
 	rew+=_get_passive_reward(mode)
 	return rew
@@ -188,7 +191,10 @@ func _on_wall_hit(speed_lost:float)->void:
 	racing_accumulated_rew-=clampf(abs(speed_lost) / 15.0, 0.0, 1.0)*wallhit_penalty
 
 func add_win_reward()->float:
-	return win_reward_bonus
+	if rl_player.is_adversarial_agent():
+		return 0.0
+	else:
+		return win_reward_bonus
 
 func _get_distance_to_checkpoint()->float:
 	return (
@@ -206,9 +212,13 @@ func _get_disruptor_reward(_mode:String)->float:
 # reward if the target is (almost) stationary
 func _get_target_progress_reward()->float:
 	var progress:=_update_target_progress()
-	# 1 if stalled or pushed backwards, 0 at normal pace, linear in between
-	var k:=clampf((slow_zero-progress)/(slow_zero-slow_full),0.0,1.0)
-	return k*target_progress_multiplier
+	# if agent is close enough (500 pixels)
+	if car.global_position.distance_squared_to(target_car.global_position) < 250000:
+		# if stalled or pushed backwards, 0 at normal pace, linear in between
+		var k:=clampf((slow_zero-progress)/(slow_zero-slow_full),0.0,1.0)
+		return k*target_progress_multiplier
+	else: 
+		return 0.0
 	
 # reward if negative states are applied
 func _get_target_state_reward()->float:
@@ -273,6 +283,10 @@ func on_prop_used()->void:
 		_:
 			return
 
+func get_terminal_reward() -> float:
+	if not rl_player.is_adversarial_agent():
+		return 0.0
+	return disruptor_reward_coefficient * win_reward_bonus * target_car.player.OrderId / 3.0
 
 
 #region target progress tracking
