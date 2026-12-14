@@ -143,7 +143,7 @@ func set_action(action:Dictionary) -> void:
 
 # episode ended
 func _end_episode()->void:
-	if mode in ['introduction', 'adversarial']:
+	if mode in ['transition', 'adversarial']:
 		pending_terminal = reward_handler.get_terminal_reward()
 	else:
 		pending_terminal = 0.0

@@ -284,10 +284,10 @@ python curriculum_sf.py \
         --train_dir=train/transition \
         --speedup=1 \
         --device=cpu \
-        --learning_rate=5e-5 \
+        --learning_rate=1e-4 \
         --lr_schedule=kl_adaptive_minibatch \
         --lr_adaptive_min=0.000001 \
-        --lr_adaptive_max=5e-5 \
+        --lr_adaptive_max=3e-4 \
         --exploration_loss_coeff=0.005 \
         --gamma=0.995 \
         --batch_size=8192 \
@@ -307,9 +307,9 @@ python curriculum_sf.py \
         --num_workers=16 \
         --num_envs_per_worker=1 \
         --viz \
-        --env_speedup=3 \
+        --env_speedup=5 \
         --training_mode=transition \
-        --train_for_env_steps=310_000_000
+        --train_for_env_steps=325_000_000
 ```
 
 
@@ -327,10 +327,10 @@ python curriculum_sf.py \
         --learning_rate=1e-4 \
         --lr_schedule=kl_adaptive_minibatch \
         --lr_adaptive_min=0.000001 \
-        --lr_adaptive_max=1e-4 \
-        --exploration_loss_coeff=0.005 \
+        --lr_adaptive_max=2e-4 \
+        --exploration_loss_coeff=0.0025 \
         --gamma=0.995 \
-        --batch_size=8192 \
+        --batch_size=2048 \
         --num_epochs=3 \
         --rollout=64 \
         --encoder_mlp_layers 256 256 \
@@ -347,7 +347,7 @@ python curriculum_sf.py \
         --num_workers=16 \
         --num_envs_per_worker=1 \
         --viz \
-        --env_speedup=3 \
+        --env_speedup=4 \
         --training_mode=adversarial \
-        --train_for_env_steps=310_000_000
+        --train_for_env_steps=340_000_000
 ```

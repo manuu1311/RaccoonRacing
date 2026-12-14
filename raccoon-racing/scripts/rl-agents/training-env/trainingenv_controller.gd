@@ -80,9 +80,9 @@ func read_args()->void:
 	if env_speedup:
 		speed_up=env_speedup
 	var current_port:=_get_port()
-	var slot := (current_port) % 8
+	var slot := (current_port-1) % 8
 	map_id = slot % 4+1
-	is_hovercraft = slot < 4
+	is_hovercraft = slot > 4
 	print(
 		'Environment port: '+str(current_port)+', map selected: '+str(map_id)+', is hovercraft: '+str(is_hovercraft)
 		)
@@ -245,9 +245,6 @@ func SetupPlayers()->void:
 		var newplayer:AIPlayer=AIPlayer.new(idx,Player.control_type.AI)
 		newplayer.AiReflect=10
 		newplayer.charid=char_id
-		# different char id for disruptor target
-		if mode in ['transition','adversarial'] and idx==1:
-			newplayer.charid=3
 		newplayer.racefinished.connect(_race_over)
 		GameData.PlayersArr.append(newplayer)
 		newcar.setup(map,newplayer.PlayerID,true,newplayer)
@@ -255,6 +252,9 @@ func SetupPlayers()->void:
 		newcar.add_child(controller)
 		newcar.controller=controller
 		newcar.CharID=1
+		# different model for disruptor target
+		if mode in ['transition','adversarial'] and idx==1:
+			newcar.CharID=3
 		newcar.global_position=map.StartPosArr[idx]
 		newcar.rotation=map.StartPosArrRot[idx]
 		newplayer.SetCar(newcar)
