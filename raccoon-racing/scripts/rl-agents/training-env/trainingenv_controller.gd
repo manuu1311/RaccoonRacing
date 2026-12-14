@@ -63,6 +63,7 @@ func _ready() -> void:
 # read training mode and maps port to map/mode
 func read_args()->void:
 	if human_mode:
+		mode='adversarial'
 		return
 	if testing_mode:
 		mode='competitive'
@@ -272,6 +273,7 @@ func SetupPlayers()->void:
 	
 	# for disruptor agent
 	if mode in ['transition', 'adversarial']:
+		print('set that')
 		# set target 
 		(GameData.PlayersArr[0] as RLPlayer).set_disruptor_target(1)
 		# connect target race finish to episode end

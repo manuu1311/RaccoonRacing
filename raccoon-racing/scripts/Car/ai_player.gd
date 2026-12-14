@@ -246,6 +246,7 @@ func Stoprace()->void:
 	if _reset_enabled:
 		ResetTimer.stop()
 	car.NowPointId=0
+	racefinished.emit(PlayerID)
 
 func Reset()->void:
 	if _reset_enabled:

@@ -349,5 +349,5 @@ python curriculum_sf.py \
         --viz \
         --env_speedup=4 \
         --training_mode=adversarial \
-        --train_for_env_steps=340_000_000
+        --train_for_env_steps=350_000_000
 ```
