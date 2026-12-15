@@ -32,6 +32,11 @@ var mode:String
 @export var testing_mode:bool=false
 #endregion
 
+#region disruptor variables
+var n_disruptors := 1
+const TARGET_IDX := 3
+#endregion
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	read_args()
@@ -83,10 +88,13 @@ func read_args()->void:
 	var current_port:=_get_port()
 	var slot := (current_port-1) % 8
 	map_id = slot % 4+1
-	is_hovercraft = slot > 4
+	is_hovercraft = slot >= 4
 	print(
 		'Environment port: '+str(current_port)+', map selected: '+str(map_id)+', is hovercraft: '+str(is_hovercraft)
 		)
+	@warning_ignore("integer_division")
+	var group := ((current_port - 1) / 8) % 2
+	n_disruptors = 2 if group == 0 else 1
 
 func apply_mode()->void:
 	if not Game.is_training:
@@ -117,14 +125,10 @@ func apply_mode()->void:
 			number_of_rl_learning=3
 			number_of_ai_learning=1
 			print('competitive mode applied')
-		'transition':
+		'transition','adversarial':
 			GameData.AICanUseProp=true
-			number_of_rl_learning=1
-			number_of_ai_learning=3
-		'adversarial':
-			GameData.AICanUseProp=true
-			number_of_rl_learning=1
-			number_of_ai_learning=3
+			number_of_rl_learning = n_disruptors
+			number_of_ai_learning = 4 - n_disruptors
 		_:
 			print('no mode selected. default values applied')
 
@@ -221,9 +225,6 @@ func SetupPlayers()->void:
 		var newplayer:RLPlayer=RLPlayer.new(idx,Player.control_type.RLTRAINING)
 		newplayer.charid=char_id
 		newplayer.racefinished.connect(_race_over)
-		if mode in ['transition','adversarial']:
-			# not needed in real game use
-			newplayer.disruptor_target=1
 		GameData.PlayersArr.append(newplayer)
 		caragent.car.setup(map,newplayer.PlayerID,true,newplayer)
 		caragent.car.CharID=newplayer.charid
@@ -254,7 +255,7 @@ func SetupPlayers()->void:
 		newcar.controller=controller
 		newcar.CharID=1
 		# different model for disruptor target
-		if mode in ['transition','adversarial'] and idx==1:
+		if mode in ['transition','adversarial'] and idx==TARGET_IDX:
 			newcar.CharID=3
 		newcar.global_position=map.StartPosArr[idx]
 		newcar.rotation=map.StartPosArrRot[idx]
@@ -273,13 +274,15 @@ func SetupPlayers()->void:
 	
 	# for disruptor agent
 	if mode in ['transition', 'adversarial']:
-		print('set that')
-		# set target 
-		(GameData.PlayersArr[0] as RLPlayer).set_disruptor_target(1)
+		for i in range(n_disruptors):
+			# set target 
+			(GameData.PlayersArr[i] as RLPlayer).set_disruptor_target(TARGET_IDX)
+			# disable reset
+			(GameData.PlayersArr[i] as RLPlayer).reset_enabled=false
+			# set up reward handler for the disruptor
+			training_controllers[i].reward_handler.setup_disruptor()
 		# connect target race finish to episode end
-		GameData.PlayersArr[1].racefinished.connect(func(_id:int)->void: _handle_reset_sequence())
-		# set up reward handler for the disruptor
-		training_controllers[0].reward_handler.setup_disruptor()
+		GameData.PlayersArr[TARGET_IDX].racefinished.connect(func(_id:int)->void: _handle_reset_sequence())
 
 ## Set global GameData variables
 func SetVars(mapid:int,numlaps:int,ishovercraft:bool)->void:
@@ -330,6 +333,8 @@ func _race_over(_id:int)->void:
 		_handle_reset_sequence()
 
 func _handle_reset_sequence() -> void:
+	if needs_reset:
+		return
 	reset_signal.emit()
 	needs_reset = true
 

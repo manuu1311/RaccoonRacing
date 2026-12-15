@@ -40,7 +40,7 @@ var target_propid_prev:=0
 var disruptor_accumulated_rew:=0.0
 # multipliers
 var collision_bonus:=0.2
-var target_progress_multiplier:=0.1
+var target_progress_multiplier:=0.15
 var target_state_bonus:=3.0
 var adversarial_prop_shaping:=0.4
 var adversarial_prop_use:=1.0
