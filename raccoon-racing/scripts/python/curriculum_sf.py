@@ -60,6 +60,11 @@ def get_args():
         help="Modes between curriculum, early, competitive, adversarial",
     )
     parser.add_argument(
+        "--godot_disruptors",
+        default="none",
+        help="How many disruptors (only for adversarial/introduction)",
+    )
+    parser.add_argument(
         "--env_speedup",
         default="8",
         help="Environment speedup on Godot side",
@@ -91,6 +96,8 @@ def main():
     args, extras = get_args()
     os.environ["GODOT_MODE"] = args.training_mode
     os.environ["GODOT_SPEEDUP"] = args.env_speedup
+    if args.godot_disruptors is not None:
+        os.environ["GODOT_DISRUPTORS"] = str(args.godot_disruptors)
     if args.eval:
         sample_factory_enjoy(args, extras)
     else:

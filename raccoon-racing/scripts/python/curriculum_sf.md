@@ -309,6 +309,7 @@ python curriculum_sf.py \
         --viz \
         --env_speedup=5 \
         --training_mode=transition \
+        --godot_disruptors=2 \
         --train_for_env_steps=325_000_000
 ```
 
@@ -328,7 +329,7 @@ python curriculum_sf.py \
         --lr_schedule=kl_adaptive_minibatch \
         --lr_adaptive_min=0.000001 \
         --lr_adaptive_max=2e-4 \
-        --exploration_loss_coeff=0.005 \
+        --exploration_loss_coeff=0.01 \
         --gamma=0.995 \
         --batch_size=4096 \
         --num_epochs=2 \
@@ -349,5 +350,6 @@ python curriculum_sf.py \
         --viz \
         --env_speedup=4 \
         --training_mode=adversarial \
-        --train_for_env_steps=360_000_000
+        --godot_disruptors=2 \
+        --train_for_env_steps=380_000_000
 ```

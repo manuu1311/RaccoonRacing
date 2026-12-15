@@ -92,9 +92,9 @@ func read_args()->void:
 	print(
 		'Environment port: '+str(current_port)+', map selected: '+str(map_id)+', is hovercraft: '+str(is_hovercraft)
 		)
-	@warning_ignore("integer_division")
-	var group := ((current_port - 1) / 8) % 2
-	n_disruptors = 2 if group == 0 else 1
+	var env_disruptors := int(OS.get_environment("GODOT_DISRUPTORS"))
+	n_disruptors = clampi(env_disruptors, 1, 3) if env_disruptors > 0 else 1
+	print('Disruptors: ' + str(n_disruptors))
 
 func apply_mode()->void:
 	if not Game.is_training:
