@@ -39,8 +39,8 @@ var target_bsex_prev:=0
 var target_propid_prev:=0
 var disruptor_accumulated_rew:=0.0
 # multipliers
-var collision_bonus:=0.2
-var target_progress_multiplier:=0.15
+var collision_bonus:=0.1
+var target_progress_multiplier:=0.18
 var target_state_bonus:=3.0
 var adversarial_prop_shaping:=0.4
 var adversarial_prop_use:=1.0
@@ -251,7 +251,7 @@ func on_collided_car(knockback:float,id:int)->void:
 	var multiplier:=1.0
 	# if agent has star, or target is shrinked, collision is devastating
 	if car.isInvincible or target_car.isSmallState:
-		multiplier=20.0
+		multiplier=50.0
 	disruptor_accumulated_rew+=clampf(abs(knockback) / 15.0, 0.0, 1.0)*multiplier*collision_bonus
 		
 

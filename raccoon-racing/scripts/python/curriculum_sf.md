@@ -329,7 +329,7 @@ python curriculum_sf.py \
         --lr_schedule=kl_adaptive_minibatch \
         --lr_adaptive_min=0.000001 \
         --lr_adaptive_max=2e-4 \
-        --exploration_loss_coeff=0.01 \
+        --exploration_loss_coeff=0.004 \
         --gamma=0.995 \
         --batch_size=4096 \
         --num_epochs=2 \
@@ -351,5 +351,5 @@ python curriculum_sf.py \
         --env_speedup=4 \
         --training_mode=adversarial \
         --godot_disruptors=2 \
-        --train_for_env_steps=380_000_000
+        --train_for_env_steps=400_000_000
 ```
