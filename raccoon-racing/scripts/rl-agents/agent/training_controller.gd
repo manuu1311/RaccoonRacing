@@ -71,7 +71,7 @@ func apply_mode()->void:
 		# reward the longer the target takes to finish
 		reward_handler.passive_penalty=-0.0
 	elif mode=='adversarial':
-		reward_handler.racing_reward_coefficient=0.15
+		reward_handler.racing_reward_coefficient=0.0
 		reward_handler.disruptor_reward_coefficient=1.0
 		# disable penalty for timeout reset
 		reward_handler.idle_reward_penalty=0.0
