@@ -1,0 +1,115 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Simulation/sim_slot_card.gd" id="1_card"]
+
+[node name="SlotCard" type="PanelContainer"]
+custom_minimum_size = Vector2(106, 0)
+size_flags_horizontal = 3
+script = ExtResource("1_card")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 6
+
+[node name="VBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Header" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+
+[node name="SlotLabel" type="Label" parent="Margin/VBox/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 0, 1)
+theme_override_font_sizes/font_size = 16
+text = "P1"
+
+[node name="RemoveButton" type="Button" parent="Margin/VBox/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Remove player"
+theme_override_font_sizes/font_size = 10
+text = "X"
+
+[node name="Portrait" type="TextureRect" parent="Margin/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameEdit" type="LineEdit" parent="Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Player name (empty = character name)"
+theme_override_font_sizes/font_size = 11
+placeholder_text = "Name"
+alignment = 1
+max_length = 14
+select_all_on_focus = true
+
+[node name="TypeOption" type="OptionButton" parent="Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Who controls this player"
+theme_override_font_sizes/font_size = 10
+clip_text = true
+fit_to_longest_item = false
+
+[node name="CharOption" type="OptionButton" parent="Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Character"
+theme_override_font_sizes/font_size = 10
+clip_text = true
+fit_to_longest_item = false
+
+[node name="DifficultyOption" type="OptionButton" parent="Margin/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+tooltip_text = "AI difficulty"
+theme_override_font_sizes/font_size = 10
+clip_text = true
+fit_to_longest_item = false
+
+[node name="ModelOption" type="OptionButton" parent="Margin/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+tooltip_text = "Trained RL model"
+theme_override_font_sizes/font_size = 10
+clip_text = true
+fit_to_longest_item = false
+
+[node name="DeviceOption" type="OptionButton" parent="Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Input device"
+theme_override_font_sizes/font_size = 10
+clip_text = true
+fit_to_longest_item = false
+
+[node name="TargetOption" type="OptionButton" parent="Margin/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+tooltip_text = "Player this disruptor chases"
+theme_override_font_sizes/font_size = 10
+clip_text = true
+fit_to_longest_item = false
+
+[node name="CameraCheck" type="CheckBox" parent="Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Show this player in a camera view"
+theme_override_font_sizes/font_size = 10
+button_pressed = true
+text = "On camera"
+clip_text = true
