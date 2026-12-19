@@ -6,6 +6,7 @@ signal PlayersReady(tick:int)
 ##split screen mode
 var IsSplitScreen:bool=false
 var LocalPlayers:int=1
+var split_screen_mask:Array[int]=[]
 
 # if training
 var is_training:bool=false

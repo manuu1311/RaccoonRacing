@@ -70,16 +70,17 @@ func ShrinkrayWarmup()->void:
 func PopulateViewports()->void:
 	AddWindow()
 	var viewportid:int=0
-	for player:Player in GameData.PlayersArr:
-		if player.current_control==Player.control_type.HUMAN or Game.LocalPlayers>2:
-			var viewport:ViewportManager=viewport_manager_arr[viewportid]
-			if Game.IsSplitScreen:
-				@warning_ignore("unsafe_property_access")
-				viewport.world_2d=get_viewport().world_2d
-			viewport.Setup(map,sound_manager,self)
-			viewport.name='Window'+str(viewportid)
-			focusCar(player,player.car,viewportid)
-			viewportid+=1
+	# for all players that need a viewport
+	for id in Game.split_screen_mask:
+		var player:=GameData.PlayersArr[id]
+		var viewport:ViewportManager=viewport_manager_arr[viewportid]
+		if Game.IsSplitScreen:
+			@warning_ignore("unsafe_property_access")
+			viewport.world_2d=get_viewport().world_2d
+		viewport.Setup(map,sound_manager,self)
+		viewport.name='Window'+str(viewportid)
+		focusCar(player,player.car,viewportid)
+		viewportid+=1
 	
 
 

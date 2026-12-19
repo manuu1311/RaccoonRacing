@@ -8,7 +8,7 @@ class_name CarAgent
 
 const ACTION_REPEAT := 5
 const RACING_AGENT_PATH := "res://Assets/agents/racing_agent.bin"
-const ADVERSARIAL_AGENT_PATH := "res://Assets/agents/adversarial_agent.bin"
+const ADVERSARIAL_AGENT_PATH := "res://Assets/agents/disruptor_agent.bin"
 
 var policy := LSTMPolicy.new()
 var frames_left := 0

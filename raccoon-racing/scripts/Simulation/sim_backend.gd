@@ -98,6 +98,10 @@ static func _manage_game_data_variables(config:SimConfig)->void:
 	GameData.current_cup_info=config.cup.to_cup_info()
 	GameData.current_cup_name=config.cup.cup_name
 	GameData.AICanUseProp=config.ai_can_use_props
+	if config.is_split_screen():
+		Game.IsSplitScreen=true
+		Game.split_screen_mask=config.camera_slots()
+		Game.LocalPlayers=len(Game.split_screen_mask)
 	
 static func _create_players(slots:Array[SimSlotConfig])->void:
 	for i:int in range(len(slots)):
@@ -108,6 +112,9 @@ static func _create_players(slots:Array[SimSlotConfig])->void:
 				newplayer=Player.new(i,Player.control_type.HUMAN)
 				newplayer.charid=slot.char_id
 				newplayer.OnlineName=slot.display_name
+				newplayer.input_device_type = slot.device_type
+				newplayer.input_device_id = slot.device_id
+				newplayer.input_device_key = slot.device_key
 			SimTypes.Controller.AI:
 				newplayer=AIPlayer.new(i,Player.control_type.AI)
 				newplayer.charid=slot.char_id

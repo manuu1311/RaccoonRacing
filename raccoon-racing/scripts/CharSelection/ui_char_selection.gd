@@ -103,6 +103,14 @@ func _on_start_button_mouse_exited() -> void:
 func _on_start_button_pressed() -> void:
 	if CharactersChosen.size()==PlayersNum:
 		Game.LocalPlayers=PlayersNum
+		# set split screen mask for which players need a viewport
+		match PlayersNum:
+			1:
+				Game.split_screen_mask=[0]
+			2:
+				Game.split_screen_mask=[0,1]
+			3,4:
+				Game.split_screen_mask=[0,1,2,3]
 		GameData.currentCharacter.clear()
 		for icon:CharacterIcon in CharactersChosen:
 			GameData.currentCharacter.append(icon.id)

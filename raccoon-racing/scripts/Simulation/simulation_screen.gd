@@ -48,6 +48,11 @@ func _ready() -> void:
 	SimTheme.start_background_slide(self, background, slide_background)
 	_restore_focus.call_deferred()
 
+# clear split screen variables from previous game
+func _clear_split_screen()->void:
+	Game.IsSplitScreen=false
+	Game.LocalPlayers=1
+	Game.split_screen_mask=[0]
 
 # ---------------------------------------------------------------- setup
 
