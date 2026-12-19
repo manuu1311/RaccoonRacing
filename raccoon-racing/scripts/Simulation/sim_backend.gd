@@ -120,11 +120,11 @@ static func _create_players(slots:Array[SimSlotConfig])->void:
 					3:
 						newplayer.AiReflect=10
 			SimTypes.Controller.RL_RACER:
-				newplayer=RLPlayer.new(i,Player.control_type.HUMAN)
+				newplayer=RLPlayer.new(i,Player.control_type.RL)
 				newplayer.charid=slot.char_id
 				newplayer.OnlineName=slot.display_name
 			SimTypes.Controller.RL_DISRUPTOR:
-				newplayer=RLPlayer.new(i,Player.control_type.HUMAN)
+				newplayer=RLPlayer.new(i,Player.control_type.RL)
 				newplayer.charid=slot.char_id
 				newplayer.OnlineName=slot.display_name
 				newplayer.disruptor_target=slot.target_slot

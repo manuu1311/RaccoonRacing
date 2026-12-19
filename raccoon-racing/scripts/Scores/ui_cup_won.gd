@@ -66,6 +66,11 @@ func WonSetup()->void:
 	if Game.is_simulation:
 		GameData.CurrentCupTime=0
 		maintext.text='Congratulations!'
+		record.hide()
+		no_record.show()
+		var time:String=GameData.format_time(GameData.CurrentCupTime)
+		norecordtime.text=time
+		norecordshadow.text=time
 		return
 	trophy.texture=cups[GameData.currentDifficulty]
 	maintext.text=nextdiff[GameData.currentDifficulty]
@@ -115,6 +120,7 @@ func ChangeScene()->void:
 	if Game.is_simulation:
 		Game.is_simulation=false
 		MusicPlayer.stop()
+		MusicPlayer.PlayMusic('main')
 		get_tree().change_scene_to_file("res://Assets/Scenes/Screens/ui_simulation.tscn")
 	else:
 		get_tree().change_scene_to_file("res://Assets/Scenes/Screens/ui_top_scores.tscn")

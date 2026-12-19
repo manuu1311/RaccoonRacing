@@ -129,25 +129,39 @@ func CreatePlayers()->void:
 	for i:int in GameData.Ranking.size(): 
 		var player:Player=GameData.PlayersArr[GameData.Ranking[i]]
 		var carinstance:Car = preload("res://Assets/Scenes/Screens/Car.tscn").instantiate()
-		if player.current_control==player.control_type.HUMAN:
-			carinstance.setup(map,player.PlayerID,true,player)
-			var controller:CarController=HumanCarController.new(player)
-			carinstance.add_child(controller)
-			carinstance.controller=controller
-			carinstance.CharID=player.charid
-		elif player.current_control==player.control_type.MULTIPLAYER:
-			carinstance.setup(map,player.PlayerID,false,player)
-			var controller:CarController=CarController.new(player)
-			carinstance.add_child(controller)
-			carinstance.controller=controller
-			carinstance.CharID=player.charid
-		else:
-			carinstance.setup(map,player.PlayerID,false,player)
-			var controller:CarController=AICarController.new(player)
-			carinstance.add_child(controller)
-			carinstance.controller=controller
-			carinstance.CharID=player.charid
-		world.add_child(carinstance)
+		match player.current_control:
+			player.control_type.HUMAN:
+				carinstance.setup(map,player.PlayerID,true,player)
+				var controller:CarController=HumanCarController.new(player)
+				carinstance.add_child(controller)
+				carinstance.controller=controller
+				carinstance.CharID=player.charid
+				world.add_child(carinstance)
+			player.control_type.MULTIPLAYER:
+				carinstance.setup(map,player.PlayerID,false,player)
+				var controller:CarController=CarController.new(player)
+				carinstance.add_child(controller)
+				carinstance.controller=controller
+				carinstance.CharID=player.charid
+				world.add_child(carinstance)
+			player.control_type.AI:
+				carinstance.setup(map,player.PlayerID,false,player)
+				var controller:CarController=AICarController.new(player)
+				carinstance.add_child(controller)
+				carinstance.controller=controller
+				carinstance.CharID=player.charid
+				world.add_child(carinstance)
+			player.control_type.RL:
+				var caragent:CarAgent=(load('res://Assets/Scenes/rl-agents/agent/car-agent.tscn') as PackedScene).instantiate()
+				caragent.car.setup(map,player.PlayerID,true,player)
+				caragent.car.CharID=player.charid
+				var controller:CarController=RLCarController.new(player,caragent)
+				caragent.car.add_child(controller)
+				caragent.car.controller=controller
+				world.add_child(caragent)
+				carinstance=caragent.car
+			_:
+				push_warning('Error in player '+str(i)+' control type')
 		#temporary authority swap for car positions
 		carinstance.set_multiplayer_authority(player.NetworkID)
 		carinstance.name="Car"+str(player.PlayerID)

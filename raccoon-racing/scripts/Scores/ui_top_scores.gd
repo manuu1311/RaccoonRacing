@@ -35,6 +35,7 @@ func _on_button_mouse_exited() -> void:
 func _on_button_pressed() -> void:
 	MusicPlayer.stop()
 	if GameData.IsMultiplayer:
+		MusicPlayer.PlayMusic('main')
 		LobbyScene.rpc()
 	else:
 		get_tree().change_scene_to_file("res://Assets/Scenes/Screens/ui_main_menu.tscn")

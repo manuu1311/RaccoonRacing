@@ -26,6 +26,7 @@ func setup() -> void:
 		rect.texture=textures[GameData.PlayersArr[GameData.OrderInfo[i]].charid]
 		rect.setup(GameData.PlayersArr[GameData.OrderInfo[i]].PlayerID)
 	for i in range(GameData.PlayersArr.size(),4):
+		chars.erase(vbox.get_child(i))
 		vbox.get_child(i).queue_free()
 		
 func SleepEffect(playerid:int)->void:
