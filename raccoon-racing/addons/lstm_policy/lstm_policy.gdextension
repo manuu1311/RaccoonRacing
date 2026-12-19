@@ -1,0 +1,14 @@
+[configuration]
+entry_symbol = "lstm_policy_library_init"
+compatibility_minimum = "4.1"
+reloadable = false
+
+[libraries]
+windows.x86_64.single.debug = "./windows/LSTM_policy.windows.template_debug.x86_64.dll"
+windows.x86_64.single.release = "./windows/LSTM_policy.windows.template_release.x86_64.dll"
+
+linux.x86_64.single.debug = "./linux/libLSTM_policy.linux.template_debug.x86_64.so"
+linux.x86_64.single.release = "./linux/libLSTM_policy.linux.template_release.x86_64.so"
+
+android.arm64.single.debug = "./android/libLSTM_policy.android.template_debug.arm64.so"
+android.arm64.single.release = "./android/libLSTM_policy.android.template_release.arm64.so"

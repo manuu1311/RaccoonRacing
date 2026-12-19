@@ -10,13 +10,17 @@ const ACTION_REPEAT := 5
 const RACING_AGENT_PATH := "res://Assets/agents/racing_agent.bin"
 const ADVERSARIAL_AGENT_PATH := "res://Assets/agents/disruptor_agent.bin"
 
-var policy := LSTMPolicyLegacy.new()
+var policy := LSTMPolicy.new()
 var frames_left := 0
 var input_action: Array[bool] = [false, false, false, false, false]
 
 func _ready() -> void:
 	var player:RLPlayer=car.player as RLPlayer
-	observation_handler.debug=player.debug
+	if player.debug:
+		observation_handler.debug=true
+		observation_handler.debug_refresh_observation=true
+		observation_handler.set_process(true)
+	
 	var path:String
 	if player.is_adversarial_agent():
 		observation_handler.target_player=player.disruptor_target

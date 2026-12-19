@@ -44,19 +44,23 @@ func _ready() -> void:
 	await get_tree().process_frame
 	sound_manager.PlaySound('levelstart')
 	NotifyDelayedReady.call_deferred()
-	print('all good')
 
 
 func NotifyDelayedReady()->void:
 	if GameData.IsMultiplayer:
 		await get_tree().create_timer(1).timeout
+	var start_flag:=false
 	for player:Player in GameData.PlayersArr:
 		if player.current_control!=Player.control_type.HUMAN:
 			continue
+		start_flag=true
 		if GameData.IsMultiplayer and not NetworkManager.is_host:
 			Game.server_receive_ready.rpc_id(1,player.PlayerID)
 		else:
 			Game.server_receive_ready(player.PlayerID)
+	# if no human players -> simulation with no human players
+	if not start_flag:
+		Game.server_receive_ready(0)
 
 func ShrinkrayWarmup()->void:
 	var shrink: ShrinkInMap=PROP_SCENES.prop8.instantiate()
