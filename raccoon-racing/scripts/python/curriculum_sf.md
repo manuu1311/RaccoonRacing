@@ -350,6 +350,6 @@ python curriculum_sf.py \
         --viz \
         --env_speedup=4 \
         --training_mode=adversarial \
-        --godot_disruptors=2 \
-        --train_for_env_steps=425_000_000
+        --godot_disruptors=1 \
+        --train_for_env_steps=450_000_000
 ```

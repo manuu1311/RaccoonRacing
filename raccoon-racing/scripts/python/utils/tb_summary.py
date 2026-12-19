@@ -4,7 +4,7 @@ from tensorboard.backend.event_processing.event_accumulator import EventAccumula
 
 '''
 USAGE
-python tb_summary.py ../train/competitive --last 20 --chunks 8 --filter kl clip learning_rate entropy loss ratio reward fps
+python tb_summary.py ../train/adversarial --last 20 --chunks 8 --filter kl clip learning_rate entropy loss ratio reward fps
 '''
 p = argparse.ArgumentParser()
 p.add_argument("logdir")
