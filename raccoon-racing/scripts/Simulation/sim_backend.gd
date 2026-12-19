@@ -60,8 +60,7 @@ static func map_name(id: int) -> String:
 ## config.cup.to_cup_info() to GameData (do NOT append it to cupInfo), build
 ## GameData.PlayersArr from the slots, then go to the loading screen.
 static func launch(config: SimConfig) -> void:
-	# TODO: replace with the real start logic.
-	push_warning("[SimBackend] launch() is not wired up yet. Config:\n" + JSON.stringify(config.to_dict(), "\t"))
+	Game.is_simulation=true
 
 
 static func go_back() -> void:

@@ -272,6 +272,8 @@ func Start()->void:
 	await UiOverAnimation.animated_sprite_2d.animation_finished
 	MusicPlayer.FadeOutAndStop(2.5)
 	GameData.PopulateOrderArrays()
+	# set current cup info
+	GameData.set_current_cup()
 	UiLoadingScreen.ChangeScene()
 	#get_tree().change_scene_to_file("res://Assets/Scenes/Screens/ui_loading_screen.tscn")
 

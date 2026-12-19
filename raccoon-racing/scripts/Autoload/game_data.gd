@@ -33,7 +33,9 @@ var cupInfo:Array[Array]=[
 	[[2,4,VehicleType.HOVERCRAFT],[1,3,VehicleType.CAR],[3,3,VehicleType.HOVERCRAFT],[4,4,VehicleType.CAR]]
 ]
 # current cup info
-var current_cup_info:Array[Array]
+var current_cup_info:Array
+# current cup name
+var current_cup_name:String
 #current difficulty chosen
 ##0-1-2
 var currentDifficulty: int=2

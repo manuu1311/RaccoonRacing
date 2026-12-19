@@ -9,6 +9,10 @@ var LocalPlayers:int=1
 
 # if training
 var is_training:bool=false
+# if in simulation
+# set to true when a game is started from the simulation screen
+# reverted to false once a simulation cup ends
+var is_simulation:=false
 
 @rpc("any_peer", "reliable")
 func server_receive_ready(peer_id: int)->void:

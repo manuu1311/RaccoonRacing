@@ -165,7 +165,7 @@ func _on_continue_mouse_exited() -> void:
 @rpc('authority','call_local','reliable')
 func NextScene()->void:
 	GameData.currentStep+=1
-	if GameData.currentStep<GameData.cupInfo[GameData.currentCup].size():
+	if GameData.currentStep<GameData.current_cup_info.size():
 		MusicPlayer.stop()
 		GameData.UpdateInfo()
 		GameData.OrderInfo=GameData.Ranking.duplicate()
