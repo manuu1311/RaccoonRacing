@@ -25,6 +25,8 @@ func setup() -> void:
 		var rect:IconController=vbox.get_child(i) as IconController
 		rect.texture=textures[GameData.PlayersArr[GameData.OrderInfo[i]].charid]
 		rect.setup(GameData.PlayersArr[GameData.OrderInfo[i]].PlayerID)
+	for i in range(GameData.PlayersArr.size(),4):
+		vbox.get_child(i).queue_free()
 		
 func SleepEffect(playerid:int)->void:
 	for icon:IconController in chars:

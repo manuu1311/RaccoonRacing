@@ -76,6 +76,8 @@ func _on_diff_pressed(diff: int) -> void:
 		ButtonSounds.PlaySound('warning')
 	else:
 		ButtonSounds.PlaySound('click')
+		# set current cup info
+		GameData.set_current_cup()
 		GameData.currentDifficulty=diff
 		GameData.currentStep=0
 		GameData.UpdateInfo()
@@ -85,8 +87,6 @@ func _on_diff_pressed(diff: int) -> void:
 		GameData.PopulatePlayers()
 		print('Network tick rate: ',NetworkTime.tickrate)
 		NetworkTime.start()
-		# set current cup info
-		GameData.set_current_cup()
 		UiLoadingScreen.ChangeScene()
 		#get_tree().change_scene_to_file("res://Assets/Scenes/Screens/ui_loading_screen.tscn")
 		

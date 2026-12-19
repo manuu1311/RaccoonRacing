@@ -295,9 +295,9 @@ func RecordWin()->void:
 		
 
 func UpdateInfo()->void:
-	currentMap=cupInfo[currentCup][currentStep][0]
-	currentLaps=cupInfo[currentCup][currentStep][1]
-	current_vehicle=cupInfo[currentCup][currentStep][2]
+	currentMap=current_cup_info[currentStep][0]
+	currentLaps=current_cup_info[currentStep][1]
+	current_vehicle=current_cup_info[currentStep][2]
 
 func ClearPlayers()->void:
 	PlayersArr=[]

@@ -12,10 +12,9 @@ var turbo_start_probability:=0.9
 signal new_point_reached()
 var box_pending := false
 var disruptor_target:=-1
-var reset_enabled:=true
+var reset_enabled:=false
 var ResetTimer:Timer
 
-# Called when the node enters the scene tree for the first time.
 func _init(id:int,control:control_type) -> void:
 	super(id,control)
 	point_update_range_squared=point_update_range**2

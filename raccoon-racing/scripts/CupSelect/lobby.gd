@@ -265,6 +265,8 @@ func _on_startbutton_pressed() -> void:
 
 @rpc('authority','call_local','reliable')
 func Start()->void:
+	# set current cup info
+	GameData.set_current_cup()
 	GameData.currentDifficulty=min(GameData.cupWon[GameData.currentCup]+1,3)
 	GameData.currentStep=0
 	GameData.UpdateInfo()
@@ -272,8 +274,6 @@ func Start()->void:
 	await UiOverAnimation.animated_sprite_2d.animation_finished
 	MusicPlayer.FadeOutAndStop(2.5)
 	GameData.PopulateOrderArrays()
-	# set current cup info
-	GameData.set_current_cup()
 	UiLoadingScreen.ChangeScene()
 	#get_tree().change_scene_to_file("res://Assets/Scenes/Screens/ui_loading_screen.tscn")
 

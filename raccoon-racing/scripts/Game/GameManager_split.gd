@@ -44,6 +44,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	sound_manager.PlaySound('levelstart')
 	NotifyDelayedReady.call_deferred()
+	print('all good')
 
 
 func NotifyDelayedReady()->void:
@@ -156,6 +157,7 @@ func CreatePlayers()->void:
 		player.ResetPlayer(i)
 
 func StartSequence(target_tick:int)->void:
+	print('net:',NetworkTime.tick,'then',target_tick)
 	while NetworkTime.tick < target_tick:
 		await NetworkTime.after_tick
 	for player:Player in GameData.PlayersArr:

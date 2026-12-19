@@ -61,6 +61,20 @@ static func map_name(id: int) -> String:
 ## GameData.PlayersArr from the slots, then go to the loading screen.
 static func launch(config: SimConfig) -> void:
 	Game.is_simulation=true
+	GameData.current_cup_info=config.cup.to_cup_info()
+	GameData.current_cup_name=config.cup.cup_name
+	_create_players(config.slots)
+	print('Starting game from simulation')
+	print('Cup name: '+GameData.current_cup_name)
+	print('multi:',GameData.IsMultiplayer)
+	GameData.currentDifficulty=min(GameData.cupWon[GameData.currentCup]+1,3)
+	GameData.currentStep=0
+	GameData.UpdateInfo()
+	UiOverAnimation.playanim()
+	await UiOverAnimation.animated_sprite_2d.animation_finished
+	MusicPlayer.FadeOutAndStop(2.5)
+	NetworkTime.start()
+	UiLoadingScreen.ChangeScene()
 
 
 static func go_back() -> void:
@@ -78,3 +92,37 @@ static func open_cup_editor() -> void:
 static func _change_scene(path: String) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	tree.change_scene_to_file(path)
+
+
+static func _create_players(slots:Array[SimSlotConfig])->void:
+	for i:int in range(len(slots)):
+		var slot:=slots[i]
+		var newplayer:Player
+		match slot.controller:
+			SimTypes.Controller.HUMAN:
+				newplayer=Player.new(i,Player.control_type.HUMAN)
+				newplayer.charid=slot.char_id
+				newplayer.OnlineName=slot.display_name
+			SimTypes.Controller.AI:
+				newplayer=AIPlayer.new(i,Player.control_type.AI)
+				newplayer.charid=slot.char_id
+				newplayer.OnlineName=slot.display_name
+				match slot.ai_difficulty:
+					1:
+						newplayer.AiReflect=20
+					2:
+						newplayer.AiReflect=15
+					3:
+						newplayer.AiReflect=10
+			SimTypes.Controller.RL_RACER:
+				newplayer=RLPlayer.new(i,Player.control_type.HUMAN)
+				newplayer.charid=slot.char_id
+				newplayer.OnlineName=slot.display_name
+			SimTypes.Controller.RL_DISRUPTOR:
+				newplayer=RLPlayer.new(i,Player.control_type.HUMAN)
+				newplayer.charid=slot.char_id
+				newplayer.OnlineName=slot.display_name
+				newplayer.disruptor_target=slot.target_slot
+		GameData.PlayersArr.append(newplayer)
+		GameData.OrderInfo.append(i)
+		GameData.Ranking.append(i)
