@@ -11,7 +11,6 @@ extends PanelContainer
 @onready var type_option: OptionButton = %TypeOption
 @onready var char_option: OptionButton = %CharOption
 @onready var difficulty_option: OptionButton = %DifficultyOption
-@onready var model_option: OptionButton = %ModelOption
 @onready var device_option: OptionButton = %DeviceOption
 @onready var target_option: OptionButton = %TargetOption
 @onready var camera_check: CheckBox = %CameraCheck
@@ -42,12 +41,11 @@ func _ready() -> void:
 	type_option.item_selected.connect(_on_type_selected)
 	char_option.item_selected.connect(_on_char_selected)
 	difficulty_option.item_selected.connect(_on_difficulty_selected)
-	model_option.item_selected.connect(_on_model_selected)
 	device_option.item_selected.connect(_on_device_selected)
 	target_option.item_selected.connect(_on_target_selected)
 	camera_check.toggled.connect(_on_camera_toggled)
 
-	for ctrl: Control in [remove_button, type_option, char_option, difficulty_option, model_option,
+	for ctrl: Control in [remove_button, type_option, char_option, difficulty_option,
 			device_option, target_option, camera_check]:
 		ctrl.mouse_entered.connect(func() -> void: SimSfx.play(self, "hover"))
 		ctrl.focus_entered.connect(func() -> void: SimSfx.play(self, "hover"))
@@ -74,7 +72,6 @@ func refresh(index: int) -> void:
 	_refresh_characters(slot)
 	difficulty_option.visible = slot.is_ai()
 	_select_id(difficulty_option, slot.ai_difficulty)
-	_refresh_models(slot)
 	_refresh_device(slot)
 	_refresh_target(slot)
 	_refresh_accent(slot)
@@ -89,20 +86,6 @@ func _refresh_characters(slot: SimSlotConfig) -> void:
 	_select_id(char_option, slot.char_id)
 
 
-func _refresh_models(slot: SimSlotConfig) -> void:
-	model_option.visible = slot.is_rl()
-	if not slot.is_rl():
-		return
-	model_option.clear()
-	for i in _rl_models.size():
-		var model_id := String(_rl_models[i]["id"])
-		model_option.add_item(String(_rl_models[i]["name"]), i)
-		model_option.set_item_metadata(i, model_id)
-		if model_id == slot.rl_model_id:
-			model_option.select(i)
-	if model_option.item_count == 0:
-		model_option.add_item("No model found")
-		model_option.set_item_disabled(0, true)
 
 
 func _refresh_device(slot: SimSlotConfig) -> void:
@@ -225,10 +208,6 @@ func _on_difficulty_selected(idx: int) -> void:
 		_config.set_ai_difficulty(_index, difficulty_option.get_item_id(idx))
 
 
-func _on_model_selected(idx: int) -> void:
-	SimSfx.play(self, "click")
-	if _bound():
-		_config.set_rl_model(_index, String(model_option.get_item_metadata(idx)))
 
 
 func _on_device_selected(idx: int) -> void:

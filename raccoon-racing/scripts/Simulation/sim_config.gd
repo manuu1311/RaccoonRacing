@@ -109,8 +109,6 @@ func validate() -> Array[String]:
 			elif seen_devices.has(s.device_key):
 				errors.append("%s: device already used." % tag)
 			seen_devices.append(s.device_key)
-		if s.is_rl() and not _rl_model_ids.has(s.rl_model_id):
-			errors.append("%s: no RL model selected." % tag)
 		if s.is_disruptor() and (s.target_slot < 0 or s.target_slot >= slots.size() or s.target_slot == s.slot_index):
 			errors.append("%s: disruptor needs a target." % tag)
 	if racers == 0:
@@ -121,10 +119,6 @@ func validate() -> Array[String]:
 # ---------------------------------------------------------------- mutations
 # Every setter validates, applies what is valid, then ALWAYS commits so that
 # widgets whose change was refused snap back to the real state.
-
-func set_rl_model_ids(ids: Array[String]) -> void:
-	_rl_model_ids = ids
-	_commit()
 
 
 func add_slot(controller: int = SimTypes.Controller.AI) -> SimSlotConfig:
@@ -169,8 +163,10 @@ func set_player_name(index: int, text: String) -> void:
 	if _valid_index(index):
 		var s := slots[index]
 		var clean := text.strip_edges()
-		if clean == SimCatalog.MANU_NAME and _name_in_use(clean, index):
-			pass  # only one "manu" at a time (same rule as the lobby)
+		# if clean == SimCatalog.MANU_NAME and _name_in_use(clean, index):
+		if _name_in_use(clean, index):
+			# only unique names
+			pass  
 		elif clean.is_empty() or clean == SimCatalog.character_name(s.char_id):
 			s.name_is_custom = false
 		else:
@@ -193,6 +189,7 @@ func set_device(index: int, device: Dictionary) -> void:
 func set_rl_model(index: int, model_id: String) -> void:
 	if _valid_index(index) and slots[index].is_rl() and _rl_model_ids.has(model_id):
 		slots[index].rl_model_id = model_id
+		#slots[index].rl_model_id = 'pappa'
 	_commit()
 
 
@@ -270,7 +267,7 @@ func to_dict() -> Dictionary:
 static func from_dict(d: Dictionary) -> SimConfig:
 	var cfg := SimConfig.new()
 	cfg.slots.clear()
-	for sd in d.get("slots", []):
+	for sd:Variant in d.get("slots", []):
 		cfg.slots.append(SimSlotConfig.from_dict(sd))
 	if d.has("cup"):
 		var loaded := SimCup.from_dict(d["cup"])

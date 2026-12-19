@@ -52,12 +52,6 @@ func _ready() -> void:
 # ---------------------------------------------------------------- setup
 
 func _load_backend_data() -> void:
-	_rl_models = SimBackend.get_rl_models()
-	var model_ids: Array[String] = []
-	for m in _rl_models:
-		model_ids.append(String(m["id"]))
-	config.set_rl_model_ids(model_ids)
-
 	for m in SimBackend.get_maps():
 		map_option.add_item(String(m["name"]), int(m["id"]))
 	for v in SimTypes.VEHICLE_ORDER:

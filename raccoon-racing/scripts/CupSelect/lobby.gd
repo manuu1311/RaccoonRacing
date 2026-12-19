@@ -22,6 +22,8 @@ var IsLocked:bool=false
 @onready var discoveranims: AnimationPlayer = $LobbyScreen/JoinScreen/JoinButton/Discover/base/AnimationPlayer
 @onready var discovericon: Control = $LobbyScreen/JoinScreen/JoinButton/Discover
 @onready var togglelan_button: CheckButton = $LobbyScreen/JoinScreen/LanButton/ToggleButton
+@onready var simulation_text: Label = $LobbyScreen/JoinScreen/SimulationText/MainText
+@onready var simulation_node: Control = $LobbyScreen/JoinScreen/SimulationText
 var LanToggled:bool=true
 var names:Array[String]=[
 	"prova",
@@ -363,3 +365,22 @@ func ResyncLobby() -> void:
 	PlayerRegistered.rpc(charids, playernames, network_ids, NetworkManager.PlayerID)
 	SyncCup.rpc(GameData.currentCup)
 	lobby_scene.UpdateIconsNames()
+
+
+func _on_simulation_pressed() -> void:
+	if NetworkManager.IsConnected():
+		ButtonSounds.PlaySound('warning')
+	else:
+		get_tree().change_scene_to_file("res://Assets/Scenes/Screens/ui_simulation.tscn")
+
+func _on_simulation_mouse_entered() -> void:
+	if NetworkManager.IsConnected():
+		return
+	ButtonSounds.PlaySound('hover')
+	var color:Color=Color.YELLOW
+	simulation_text.add_theme_color_override("font_color",color)
+
+
+func _on_simulation_mouse_exited() -> void:
+	var color:Color=Color.WHITE
+	simulation_text.add_theme_color_override("font_color",color)

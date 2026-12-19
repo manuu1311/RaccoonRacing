@@ -1,13 +1,13 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://blotvdxd2cy4k"]
 
-[ext_resource type="Script" path="res://scripts/Simulation/simulation_screen.gd" id="1_screen"]
+[ext_resource type="Script" uid="uid://d53o8d5pkyvi" path="res://scripts/Simulation/simulation_screen.gd" id="1_screen"]
 [ext_resource type="PackedScene" path="res://Assets/Scenes/Screens/ui_sim_slot_card.tscn" id="2_card"]
-[ext_resource type="Texture2D" path="res://Assets/Animations/UISelect/backgroundbase.png" id="3_bg"]
-[ext_resource type="Texture2D" path="res://Assets/Animations/UISelect/bggradient.png" id="4_grad"]
-[ext_resource type="FontFile" path="res://Assets/Fonts/44_Arial Black.ttf" id="5_title"]
-[ext_resource type="Script" path="res://scripts/Simulation/sim_stepper.gd" id="9_stepper"]
+[ext_resource type="Texture2D" uid="uid://uhjt4315chk4" path="res://Assets/Animations/UISelect/backgroundbase.png" id="3_bg"]
+[ext_resource type="Texture2D" uid="uid://hqd6w6yvnxi" path="res://Assets/Animations/UISelect/bggradient.png" id="4_grad"]
+[ext_resource type="FontFile" uid="uid://bvvts4tew4fix" path="res://Assets/Fonts/44_Arial Black.ttf" id="5_title"]
+[ext_resource type="Script" uid="uid://75omns83ubxl" path="res://scripts/Simulation/sim_stepper.gd" id="9_stepper"]
 
-[node name="SimulationScreen" type="Control"]
+[node name="SimulationScreen" type="Control" unique_id=952186929]
 clip_contents = true
 layout_mode = 3
 anchors_preset = 15
@@ -18,7 +18,7 @@ grow_vertical = 2
 script = ExtResource("1_screen")
 card_scene = ExtResource("2_card")
 
-[node name="Background" type="TextureRect" parent="."]
+[node name="Background" type="TextureRect" parent="." unique_id=428493344]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -33,7 +33,7 @@ texture = ExtResource("3_bg")
 expand_mode = 1
 stretch_mode = 1
 
-[node name="Gradient" type="TextureRect" parent="."]
+[node name="Gradient" type="TextureRect" parent="." unique_id=1324255987]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -44,7 +44,7 @@ mouse_filter = 2
 texture = ExtResource("4_grad")
 expand_mode = 1
 
-[node name="Margin" type="MarginContainer" parent="."]
+[node name="Margin" type="MarginContainer" parent="." unique_id=191679193]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -56,11 +56,11 @@ theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 14
 theme_override_constants/margin_bottom = 12
 
-[node name="VBox" type="VBoxContainer" parent="Margin"]
+[node name="VBox" type="VBoxContainer" parent="Margin" unique_id=92372163]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Title" type="Label" parent="Margin/VBox"]
+[node name="Title" type="Label" parent="Margin/VBox" unique_id=1129198103]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 0, 1)
 theme_override_colors/font_outline_color = Color(1, 0, 0, 1)
@@ -70,19 +70,19 @@ theme_override_font_sizes/font_size = 30
 text = "Simulation"
 horizontal_alignment = 1
 
-[node name="CardsScroll" type="ScrollContainer" parent="Margin/VBox"]
+[node name="CardsScroll" type="ScrollContainer" parent="Margin/VBox" unique_id=531286580]
 layout_mode = 2
-follow_focus = true
 size_flags_vertical = 3
+follow_focus = true
 
-[node name="CardsContainer" type="HBoxContainer" parent="Margin/VBox/CardsScroll"]
+[node name="CardsContainer" type="HBoxContainer" parent="Margin/VBox/CardsScroll" unique_id=123473625]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 alignment = 1
 
-[node name="AddButton" type="Button" parent="Margin/VBox/CardsScroll/CardsContainer"]
+[node name="AddButton" type="Button" parent="Margin/VBox/CardsScroll/CardsContainer" unique_id=172517816]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(84, 0)
 layout_mode = 2
@@ -90,15 +90,15 @@ text = "+
 Add
 player"
 
-[node name="CupRow" type="HBoxContainer" parent="Margin/VBox"]
+[node name="CupRow" type="HBoxContainer" parent="Margin/VBox" unique_id=1965957955]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="CupLabel" type="Label" parent="Margin/VBox/CupRow"]
+[node name="CupLabel" type="Label" parent="Margin/VBox/CupRow" unique_id=184112591]
 layout_mode = 2
 text = "Cup"
 
-[node name="CupOption" type="OptionButton" parent="Margin/VBox/CupRow"]
+[node name="CupOption" type="OptionButton" parent="Margin/VBox/CupRow" unique_id=1929341169]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -106,14 +106,14 @@ tooltip_text = "Quick race, or one of your saved cups"
 clip_text = true
 fit_to_longest_item = false
 
-[node name="EditCupsButton" type="Button" parent="Margin/VBox/CupRow"]
+[node name="EditCupsButton" type="Button" parent="Margin/VBox/CupRow" unique_id=591428100]
 unique_name_in_owner = true
 layout_mode = 2
 tooltip_text = "Create, edit and delete custom cups"
 theme_override_font_sizes/font_size = 11
 text = "Edit cups"
 
-[node name="PropsCheck" type="CheckBox" parent="Margin/VBox/CupRow"]
+[node name="PropsCheck" type="CheckBox" parent="Margin/VBox/CupRow" unique_id=577364069]
 unique_name_in_owner = true
 layout_mode = 2
 tooltip_text = "Allow AI players to use props"
@@ -121,23 +121,23 @@ theme_override_font_sizes/font_size = 11
 button_pressed = true
 text = "AI props"
 
-[node name="QuickRaceRow" type="HBoxContainer" parent="Margin/VBox"]
+[node name="QuickRaceRow" type="HBoxContainer" parent="Margin/VBox" unique_id=1508391864]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="MapLabel" type="Label" parent="Margin/VBox/QuickRaceRow"]
+[node name="MapLabel" type="Label" parent="Margin/VBox/QuickRaceRow" unique_id=338428857]
 layout_mode = 2
 text = "Map"
 
-[node name="MapOption" type="OptionButton" parent="Margin/VBox/QuickRaceRow"]
+[node name="MapOption" type="OptionButton" parent="Margin/VBox/QuickRaceRow" unique_id=1954079394]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 clip_text = true
 fit_to_longest_item = false
 
-[node name="ModeOption" type="OptionButton" parent="Margin/VBox/QuickRaceRow"]
+[node name="ModeOption" type="OptionButton" parent="Margin/VBox/QuickRaceRow" unique_id=671539000]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(96, 0)
 layout_mode = 2
@@ -145,21 +145,17 @@ tooltip_text = "Vehicle mode"
 clip_text = true
 fit_to_longest_item = false
 
-[node name="LapsLabel" type="Label" parent="Margin/VBox/QuickRaceRow"]
+[node name="LapsLabel" type="Label" parent="Margin/VBox/QuickRaceRow" unique_id=160291815]
 layout_mode = 2
 text = "Laps"
 
-[node name="LapsStepper" type="HBoxContainer" parent="Margin/VBox/QuickRaceRow"]
+[node name="LapsStepper" type="HBoxContainer" parent="Margin/VBox/QuickRaceRow" unique_id=1641546569]
 unique_name_in_owner = true
 layout_mode = 2
 tooltip_text = "Laps"
 script = ExtResource("9_stepper")
-min_value = 1
-max_value = 20
-value = 3
 
-
-[node name="CupInfoLabel" type="Label" parent="Margin/VBox"]
+[node name="CupInfoLabel" type="Label" parent="Margin/VBox" unique_id=406996112]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(0, 32)
@@ -169,7 +165,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="StatusLabel" type="Label" parent="Margin/VBox"]
+[node name="StatusLabel" type="Label" parent="Margin/VBox" unique_id=1244156177]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
@@ -178,21 +174,21 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="ButtonsRow" type="HBoxContainer" parent="Margin/VBox"]
+[node name="ButtonsRow" type="HBoxContainer" parent="Margin/VBox" unique_id=1261094418]
 layout_mode = 2
 
-[node name="BackButton" type="Button" parent="Margin/VBox/ButtonsRow"]
+[node name="BackButton" type="Button" parent="Margin/VBox/ButtonsRow" unique_id=622159035]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(100, 36)
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
 text = "Back"
 
-[node name="Spacer" type="Control" parent="Margin/VBox/ButtonsRow"]
+[node name="Spacer" type="Control" parent="Margin/VBox/ButtonsRow" unique_id=1938291536]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="StartButton" type="Button" parent="Margin/VBox/ButtonsRow" groups=["default_focus"]]
+[node name="StartButton" type="Button" parent="Margin/VBox/ButtonsRow" unique_id=582333860 groups=["default_focus"]]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(150, 40)
 layout_mode = 2

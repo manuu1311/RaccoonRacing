@@ -2305,6 +2305,74 @@ anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 
+[node name="SimulationText" type="Control" parent="Lobby/LobbyScreen/JoinScreen" unique_id=619845196]
+anchors_preset = 0
+offset_left = -50.0
+offset_top = 428.385
+offset_right = -50.0
+offset_bottom = 428.385
+
+[node name="Outline2" type="Label" parent="Lobby/LobbyScreen/JoinScreen/SimulationText" unique_id=1207901811]
+layout_mode = 0
+offset_left = 2.985
+offset_top = 2.87
+offset_right = 338.98755
+offset_bottom = 53.87
+theme_override_colors/font_color = Color(1, 1, 1, 0)
+theme_override_colors/font_shadow_color = Color(1, 1, 1, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/shadow_outline_size = 31
+theme_override_fonts/font = ExtResource("2_q3nyi")
+theme_override_font_sizes/font_size = 26
+text = "Simulation"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Outline" type="Label" parent="Lobby/LobbyScreen/JoinScreen/SimulationText" unique_id=1768581010]
+layout_mode = 0
+offset_left = 5.76
+offset_top = 6.675
+offset_right = 341.76257
+offset_bottom = 57.675
+theme_override_colors/font_color = Color(1, 1, 1, 0)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = -2
+theme_override_constants/shadow_offset_y = -2
+theme_override_constants/shadow_outline_size = 24
+theme_override_fonts/font = ExtResource("2_q3nyi")
+theme_override_font_sizes/font_size = 26
+text = "Simulation"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MainText" type="Label" parent="Lobby/LobbyScreen/JoinScreen/SimulationText" unique_id=1064613776]
+layout_mode = 0
+offset_right = 336.0
+offset_bottom = 51.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(1, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 4
+theme_override_constants/shadow_offset_y = 5
+theme_override_constants/shadow_outline_size = 14
+theme_override_fonts/font = ExtResource("2_q3nyi")
+theme_override_font_sizes/font_size = 26
+text = "Simulation"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Button" type="Button" parent="Lobby/LobbyScreen/JoinScreen/SimulationText" unique_id=1686708830]
+layout_mode = 0
+offset_left = 121.80499
+offset_top = 8.61499
+offset_right = 222.805
+offset_bottom = 51.61499
+focus_neighbor_left = NodePath("../../../../../CupScreen/BackButton")
+focus_neighbor_top = NodePath("../../../../../CupScreen/Cups/Cup8/Button")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_lsqhh")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_u1jg4")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_tke11")
+
 [node name="LanButton" type="Control" parent="Lobby/LobbyScreen/JoinScreen" unique_id=1483382074]
 anchors_preset = 0
 offset_left = 76.845
@@ -2714,6 +2782,11 @@ vertical_alignment = 1
 [connection signal="mouse_exited" from="Lobby/LobbyScreen/LobbyScreen/StartGame/Button" to="Lobby/LobbyScreen/LobbyScreen" method="_on_startbutton_mouse_exited"]
 [connection signal="pressed" from="Lobby/LobbyScreen/LobbyScreen/StartGame/Button" to="Lobby" method="_on_startbutton_pressed"]
 [connection signal="toggled" from="Lobby/LobbyScreen/LobbyScreen/AIPropUse/btn" to="Lobby/LobbyScreen/LobbyScreen" method="_on_aiprop_check_button_toggled"]
+[connection signal="focus_entered" from="Lobby/LobbyScreen/JoinScreen/SimulationText/Button" to="Lobby" method="_on_simulation_mouse_entered"]
+[connection signal="focus_exited" from="Lobby/LobbyScreen/JoinScreen/SimulationText/Button" to="Lobby" method="_on_simulation_mouse_exited"]
+[connection signal="mouse_entered" from="Lobby/LobbyScreen/JoinScreen/SimulationText/Button" to="Lobby" method="_on_simulation_mouse_entered"]
+[connection signal="mouse_exited" from="Lobby/LobbyScreen/JoinScreen/SimulationText/Button" to="Lobby" method="_on_simulation_mouse_exited"]
+[connection signal="pressed" from="Lobby/LobbyScreen/JoinScreen/SimulationText/Button" to="Lobby" method="_on_simulation_pressed"]
 [connection signal="focus_entered" from="Lobby/LobbyScreen/JoinScreen/LanButton/Button" to="Lobby" method="_on_lantext_mouse_entered"]
 [connection signal="focus_exited" from="Lobby/LobbyScreen/JoinScreen/LanButton/Button" to="Lobby" method="_on_lantext_mouse_exited"]
 [connection signal="mouse_entered" from="Lobby/LobbyScreen/JoinScreen/LanButton/Button" to="Lobby" method="_on_lantext_mouse_entered"]

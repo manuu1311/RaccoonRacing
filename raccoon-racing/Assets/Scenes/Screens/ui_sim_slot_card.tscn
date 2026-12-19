@@ -1,27 +1,27 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://d2er4h6d0iyg3"]
 
-[ext_resource type="Script" path="res://scripts/Simulation/sim_slot_card.gd" id="1_card"]
+[ext_resource type="Script" uid="uid://cdixg5nf5tkpo" path="res://scripts/Simulation/sim_slot_card.gd" id="1_card"]
 
-[node name="SlotCard" type="PanelContainer"]
+[node name="SlotCard" type="PanelContainer" unique_id=381591484]
 custom_minimum_size = Vector2(106, 0)
 size_flags_horizontal = 3
 script = ExtResource("1_card")
 
-[node name="Margin" type="MarginContainer" parent="."]
+[node name="Margin" type="MarginContainer" parent="." unique_id=9691218]
 layout_mode = 2
 theme_override_constants/margin_left = 6
 theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 6
 theme_override_constants/margin_bottom = 6
 
-[node name="VBox" type="VBoxContainer" parent="Margin"]
+[node name="VBox" type="VBoxContainer" parent="Margin" unique_id=1066504135]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="Header" type="HBoxContainer" parent="Margin/VBox"]
+[node name="Header" type="HBoxContainer" parent="Margin/VBox" unique_id=500322915]
 layout_mode = 2
 
-[node name="SlotLabel" type="Label" parent="Margin/VBox/Header"]
+[node name="SlotLabel" type="Label" parent="Margin/VBox/Header" unique_id=961377182]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -29,14 +29,14 @@ theme_override_colors/font_color = Color(1, 1, 0, 1)
 theme_override_font_sizes/font_size = 16
 text = "P1"
 
-[node name="RemoveButton" type="Button" parent="Margin/VBox/Header"]
+[node name="RemoveButton" type="Button" parent="Margin/VBox/Header" unique_id=504890117]
 unique_name_in_owner = true
 layout_mode = 2
 tooltip_text = "Remove player"
 theme_override_font_sizes/font_size = 10
 text = "X"
 
-[node name="Portrait" type="TextureRect" parent="Margin/VBox"]
+[node name="Portrait" type="TextureRect" parent="Margin/VBox" unique_id=1518611421]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
@@ -44,7 +44,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="NameEdit" type="LineEdit" parent="Margin/VBox"]
+[node name="NameEdit" type="LineEdit" parent="Margin/VBox" unique_id=869937154]
 unique_name_in_owner = true
 layout_mode = 2
 tooltip_text = "Player name (empty = character name)"
@@ -54,7 +54,7 @@ alignment = 1
 max_length = 14
 select_all_on_focus = true
 
-[node name="TypeOption" type="OptionButton" parent="Margin/VBox"]
+[node name="TypeOption" type="OptionButton" parent="Margin/VBox" unique_id=940555825]
 unique_name_in_owner = true
 layout_mode = 2
 tooltip_text = "Who controls this player"
@@ -62,7 +62,7 @@ theme_override_font_sizes/font_size = 10
 clip_text = true
 fit_to_longest_item = false
 
-[node name="CharOption" type="OptionButton" parent="Margin/VBox"]
+[node name="CharOption" type="OptionButton" parent="Margin/VBox" unique_id=1661282859]
 unique_name_in_owner = true
 layout_mode = 2
 tooltip_text = "Character"
@@ -70,7 +70,7 @@ theme_override_font_sizes/font_size = 10
 clip_text = true
 fit_to_longest_item = false
 
-[node name="DifficultyOption" type="OptionButton" parent="Margin/VBox"]
+[node name="DifficultyOption" type="OptionButton" parent="Margin/VBox" unique_id=1574642702]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -79,16 +79,7 @@ theme_override_font_sizes/font_size = 10
 clip_text = true
 fit_to_longest_item = false
 
-[node name="ModelOption" type="OptionButton" parent="Margin/VBox"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-tooltip_text = "Trained RL model"
-theme_override_font_sizes/font_size = 10
-clip_text = true
-fit_to_longest_item = false
-
-[node name="DeviceOption" type="OptionButton" parent="Margin/VBox"]
+[node name="DeviceOption" type="OptionButton" parent="Margin/VBox" unique_id=1983259556]
 unique_name_in_owner = true
 layout_mode = 2
 tooltip_text = "Input device"
@@ -96,7 +87,7 @@ theme_override_font_sizes/font_size = 10
 clip_text = true
 fit_to_longest_item = false
 
-[node name="TargetOption" type="OptionButton" parent="Margin/VBox"]
+[node name="TargetOption" type="OptionButton" parent="Margin/VBox" unique_id=1363959043]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -105,7 +96,7 @@ theme_override_font_sizes/font_size = 10
 clip_text = true
 fit_to_longest_item = false
 
-[node name="CameraCheck" type="CheckBox" parent="Margin/VBox"]
+[node name="CameraCheck" type="CheckBox" parent="Margin/VBox" unique_id=2121962988]
 unique_name_in_owner = true
 layout_mode = 2
 tooltip_text = "Show this player in a camera view"

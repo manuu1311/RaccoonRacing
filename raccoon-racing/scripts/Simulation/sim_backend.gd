@@ -41,15 +41,6 @@ static func map_name(id: int) -> String:
 	return "Unknown map"
 
 
-## Trained agents available. Each entry: { "id": String, "name": String }
-## `id` is handed back as SimSlotConfig.rl_model_id.
-static func get_rl_models() -> Array[Dictionary]:
-	# TODO: return your two trained agents (or scan a folder of models).
-	var models: Array[Dictionary] = []
-	models.append({"id": "rl_agent_a", "name": "Agent A"})
-	models.append({"id": "rl_agent_b", "name": "Agent B"})
-	return models
-
 
 ## Called when the user presses START and config.validate() is empty.
 ##
