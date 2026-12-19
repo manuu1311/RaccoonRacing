@@ -29,6 +29,9 @@ const KEYBOARD_DEVICES := ["Keyboard 1", "Keyboard 2"]
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	UpdateIconsNames()
+	UpdateCupInfo()
+	if not GameData.AICanUseProp:
+		_on_aiprop_check_button_toggled(false)
 	if Game.IsSplitScreen:
 		ConnectSignals()
 
