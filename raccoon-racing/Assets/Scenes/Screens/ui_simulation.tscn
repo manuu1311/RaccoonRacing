@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://blotvdxd2cy4k"]
 
 [ext_resource type="Script" uid="uid://d53o8d5pkyvi" path="res://scripts/Simulation/simulation_screen.gd" id="1_screen"]
-[ext_resource type="PackedScene" path="res://Assets/Scenes/Screens/ui_sim_slot_card.tscn" id="2_card"]
+[ext_resource type="PackedScene" uid="uid://d2er4h6d0iyg3" path="res://Assets/Scenes/Screens/ui_sim_slot_card.tscn" id="2_card"]
 [ext_resource type="Texture2D" uid="uid://uhjt4315chk4" path="res://Assets/Animations/UISelect/backgroundbase.png" id="3_bg"]
 [ext_resource type="Texture2D" uid="uid://hqd6w6yvnxi" path="res://Assets/Animations/UISelect/bggradient.png" id="4_grad"]
 [ext_resource type="FontFile" uid="uid://bvvts4tew4fix" path="res://Assets/Fonts/44_Arial Black.ttf" id="5_title"]

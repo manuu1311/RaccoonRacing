@@ -45,14 +45,16 @@ func _ready() -> void:
 	_setup_controls()
 	_connect_signals()
 	_on_config_changed()
+	_clear_old_variables()
 	SimTheme.start_background_slide(self, background, slide_background)
 	_restore_focus.call_deferred()
 
 # clear split screen variables from previous game
-func _clear_split_screen()->void:
+func _clear_old_variables()->void:
 	Game.IsSplitScreen=false
 	Game.LocalPlayers=1
 	Game.split_screen_mask=[0]
+	GameData.ClearPlayers()
 
 # ---------------------------------------------------------------- setup
 

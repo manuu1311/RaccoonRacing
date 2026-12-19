@@ -130,11 +130,13 @@ static func _create_players(slots:Array[SimSlotConfig])->void:
 				newplayer=RLPlayer.new(i,Player.control_type.RL)
 				newplayer.charid=slot.char_id
 				newplayer.OnlineName=slot.display_name
+				(newplayer as RLPlayer).debug=slot.rl_debug
 			SimTypes.Controller.RL_DISRUPTOR:
 				newplayer=RLPlayer.new(i,Player.control_type.RL)
 				newplayer.charid=slot.char_id
 				newplayer.OnlineName=slot.display_name
-				newplayer.disruptor_target=slot.target_slot
+				(newplayer as RLPlayer).disruptor_target=slot.target_slot
+				(newplayer as RLPlayer).debug=slot.rl_debug
 		GameData.PlayersArr.append(newplayer)
 		GameData.OrderInfo.append(i)
 		GameData.Ranking.append(i)

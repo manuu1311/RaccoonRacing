@@ -10,12 +10,13 @@ const ACTION_REPEAT := 5
 const RACING_AGENT_PATH := "res://Assets/agents/racing_agent.bin"
 const ADVERSARIAL_AGENT_PATH := "res://Assets/agents/disruptor_agent.bin"
 
-var policy := LSTMPolicy.new()
+var policy := LSTMPolicyLegacy.new()
 var frames_left := 0
 var input_action: Array[bool] = [false, false, false, false, false]
 
 func _ready() -> void:
 	var player:RLPlayer=car.player as RLPlayer
+	observation_handler.debug=player.debug
 	var path:String
 	if player.is_adversarial_agent():
 		observation_handler.target_player=player.disruptor_target
@@ -29,7 +30,7 @@ func _ready() -> void:
 ## call whenever a race/episode starts or restarts.
 func reset_agent() -> void:
 	policy.reset_state()
-	frames_left = 0
+	frames_left = car.playerID % ACTION_REPEAT
 	input_action = [false, false, false, false, false]
 
 func get_action() -> Array[bool]:

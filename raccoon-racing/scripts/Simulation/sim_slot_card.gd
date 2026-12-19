@@ -20,6 +20,11 @@ var _rl_models: Array[Dictionary] = []
 var _index: int = -1
 var _accent_controller: int = -1
 
+@onready var debug_check: CheckBox = %DebugCheck
+func _on_debug_toggled(pressed: bool) -> void:
+	SimSfx.play(self, "click")
+	if _bound():
+		_config.set_rl_debug(_index, pressed)
 
 func setup(config: SimConfig, rl_models: Array[Dictionary]) -> void:
 	_config = config
@@ -44,6 +49,8 @@ func _ready() -> void:
 	device_option.item_selected.connect(_on_device_selected)
 	target_option.item_selected.connect(_on_target_selected)
 	camera_check.toggled.connect(_on_camera_toggled)
+	debug_check.toggled.connect(_on_debug_toggled)
+
 
 	for ctrl: Control in [remove_button, type_option, char_option, difficulty_option,
 			device_option, target_option, camera_check]:
@@ -74,6 +81,8 @@ func refresh(index: int) -> void:
 	_select_id(difficulty_option, slot.ai_difficulty)
 	_refresh_device(slot)
 	_refresh_target(slot)
+	debug_check.visible = slot.is_rl()
+	debug_check.set_pressed_no_signal(slot.rl_debug)
 	_refresh_accent(slot)
 
 

@@ -24,6 +24,8 @@ var device_unset_by_user: bool = false
 var rl_model_id: String = ""
 ## Disruptor only: slot_index of the player to chase.
 var target_slot: int = -1
+# debug flag
+var rl_debug: bool = false
 
 ## Whether this participant gets a viewport (split screen).
 var on_camera: bool = true

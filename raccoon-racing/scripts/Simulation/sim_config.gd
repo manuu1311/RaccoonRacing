@@ -247,6 +247,10 @@ func set_ai_can_use_props(value: bool) -> void:
 	ai_can_use_props = value
 	_commit()
 
+func set_rl_debug(index: int, value: bool) -> void:
+	if _valid_index(index) and slots[index].is_rl():
+		slots[index].rl_debug = value
+	_commit()
 
 # ---------------------------------------------------------------- serialisation
 
@@ -355,6 +359,7 @@ func _normalize() -> void:
 				s.rl_model_id = _rl_model_ids[0] if not _rl_model_ids.is_empty() else ""
 		else:
 			s.rl_model_id = ""
+			s.rl_debug = false
 
 		if s.is_disruptor():
 			if not _valid_index(s.target_slot) or s.target_slot == i:

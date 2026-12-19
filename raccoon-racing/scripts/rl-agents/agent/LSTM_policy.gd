@@ -1,4 +1,4 @@
-class_name LSTMPolicy
+class_name LSTMPolicyLegacy
 extends RefCounted
 
 const OBS := 384

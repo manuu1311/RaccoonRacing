@@ -14,6 +14,7 @@ var box_pending := false
 var disruptor_target:=-1
 var reset_enabled:=false
 var ResetTimer:Timer
+var debug:bool
 
 func _init(id:int,control:control_type) -> void:
 	super(id,control)
