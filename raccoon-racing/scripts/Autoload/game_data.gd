@@ -32,6 +32,8 @@ var cupInfo:Array[Array]=[
 	[[2,3,VehicleType.CAR],[1,2,VehicleType.HOVERCRAFT],[3,2,VehicleType.CAR],[4,3,VehicleType.HOVERCRAFT]],
 	[[2,4,VehicleType.HOVERCRAFT],[1,3,VehicleType.CAR],[3,3,VehicleType.HOVERCRAFT],[4,4,VehicleType.CAR]]
 ]
+# current cup info
+var current_cup_info:Array[Array]
 #current difficulty chosen
 ##0-1-2
 var currentDifficulty: int=2
@@ -155,6 +157,10 @@ func LoadPrefs()->void:
 		music_volume=pref_data.music_volume
 		gyro_orientation=pref_data.gyro_orientation
 		mode_joystick=pref_data.mode_joystick
+
+# set current cup info to the chosen cup
+func set_current_cup()->void:
+	current_cup_info=cupInfo[currentCup]
 
 #update character locks, to unlock new characters after each cup
 func CheckCharacterLocks()->int:

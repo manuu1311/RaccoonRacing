@@ -66,7 +66,7 @@ func WonSetup()->void:
 	maintext.text=nextdiff[GameData.currentDifficulty]
 	#is it a new record?
 	var timetext:String=GameData.format_time(GameData.CurrentCupTime)
-	if GameData.CupTimes[GameData.currentCup][GameData.currentDifficulty-1]==0 or GameData.CupTimes[GameData.currentCup][GameData.currentDifficulty-1]>GameData.CurrentCupTime:
+	if GameData.CupTimes[GameData.currentCup][GameData.currentDifficulty-1]==0 or GameData.CupTimes[GameData.currentCup][GameData.currentDifficulty-1]<GameData.CurrentCupTime:
 		#if so, store the new time and show the right effect
 		GameData.CupTimes[GameData.currentCup][GameData.currentDifficulty-1]=GameData.CurrentCupTime
 		record.show()

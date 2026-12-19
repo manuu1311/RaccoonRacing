@@ -136,7 +136,8 @@ func _ready() -> void:
 		
 	   
 func CoolTexts()->void:
-	lap_label.text=str(GameData.currentStep+1)+'/'+str(GameData.cupInfo[GameData.currentCup].size())
+	#lap_label.text=str(GameData.currentStep+1)+'/'+str(GameData.cupInfo[GameData.currentCup].size())
+	lap_label.text=str(GameData.currentStep+1)+'/'+str(GameData.current_cup_info.size())
 	racetime.text=GameData.format_time(GameData.CurrentRaceTime)
 	cuptime.text=GameData.format_time(GameData.CurrentCupTime)
 	 
