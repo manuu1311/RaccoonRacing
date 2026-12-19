@@ -19,7 +19,8 @@ var nextdiff:Array[String]=[
 	'',
 	'Can you also beat this cup in normal mode?',
 	'Can you also beat this cup in hard mode?',
-	'Do you think you can beat your own score again?'
+	'Do you think you can survive in impossible mode?',
+	'Congratulations! You are the fastest Raccoon :)'
 ]
 var cups:Array[Texture]=[
 	null,
@@ -62,6 +63,10 @@ func _ready() -> void:
 	GameData.SavePrefs()
 
 func WonSetup()->void:
+	if Game.is_simulation:
+		GameData.CurrentCupTime=0
+		maintext.text='Congratulations!'
+		return
 	trophy.texture=cups[GameData.currentDifficulty]
 	maintext.text=nextdiff[GameData.currentDifficulty]
 	#is it a new record?
@@ -107,7 +112,12 @@ func OnContinueButtonPressed()->void:
 
 @rpc('authority','call_local','reliable')
 func ChangeScene()->void:
-	get_tree().change_scene_to_file("res://Assets/Scenes/Screens/ui_top_scores.tscn")
+	if Game.is_simulation:
+		Game.is_simulation=false
+		MusicPlayer.stop()
+		get_tree().change_scene_to_file("res://Assets/Scenes/Screens/ui_simulation.tscn")
+	else:
+		get_tree().change_scene_to_file("res://Assets/Scenes/Screens/ui_top_scores.tscn")
 
 func OnButtonHoverWin()->void:
 	continue_buttonwin.position.y-=3

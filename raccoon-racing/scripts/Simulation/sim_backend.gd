@@ -60,21 +60,11 @@ static func map_name(id: int) -> String:
 ## config.cup.to_cup_info() to GameData (do NOT append it to cupInfo), build
 ## GameData.PlayersArr from the slots, then go to the loading screen.
 static func launch(config: SimConfig) -> void:
-	Game.is_simulation=true
-	GameData.current_cup_info=config.cup.to_cup_info()
-	GameData.current_cup_name=config.cup.cup_name
+	_manage_game_data_variables(config)
 	_create_players(config.slots)
 	print('Starting game from simulation')
 	print('Cup name: '+GameData.current_cup_name)
-	print('multi:',GameData.IsMultiplayer)
-	GameData.currentDifficulty=min(GameData.cupWon[GameData.currentCup]+1,3)
-	GameData.currentStep=0
-	GameData.UpdateInfo()
-	UiOverAnimation.playanim()
-	await UiOverAnimation.animated_sprite_2d.animation_finished
-	MusicPlayer.FadeOutAndStop(2.5)
-	NetworkTime.start()
-	UiLoadingScreen.ChangeScene()
+	_start()
 
 
 static func go_back() -> void:
@@ -93,7 +83,22 @@ static func _change_scene(path: String) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	tree.change_scene_to_file(path)
 
+static func _start()->void:
+	GameData.currentDifficulty=min(GameData.cupWon[GameData.currentCup]+1,3)
+	GameData.currentStep=0
+	GameData.UpdateInfo()
+	UiOverAnimation.playanim()
+	await UiOverAnimation.animated_sprite_2d.animation_finished
+	MusicPlayer.FadeOutAndStop(2.5)
+	NetworkTime.start()
+	UiLoadingScreen.ChangeScene()
 
+static func _manage_game_data_variables(config:SimConfig)->void:
+	Game.is_simulation=true
+	GameData.current_cup_info=config.cup.to_cup_info()
+	GameData.current_cup_name=config.cup.cup_name
+	GameData.AICanUseProp=config.ai_can_use_props
+	
 static func _create_players(slots:Array[SimSlotConfig])->void:
 	for i:int in range(len(slots)):
 		var slot:=slots[i]

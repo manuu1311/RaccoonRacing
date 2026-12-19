@@ -133,6 +133,9 @@ func _ready() -> void:
 			else:
 				diff.texture=difftextures[0]
 		)
+	# delete unused characters
+	for i in range(GameData.PlayersArr.size(),4):
+		positions[i].queue_free()
 		
 	   
 func CoolTexts()->void:
