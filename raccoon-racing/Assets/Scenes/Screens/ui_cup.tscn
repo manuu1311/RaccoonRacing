@@ -1860,6 +1860,7 @@ offset_right = 40.0
 offset_bottom = 40.0
 
 [node name="LobbyScreen" type="Control" parent="Lobby/LobbyScreen" unique_id=386025251 node_paths=PackedStringArray("rects", "dropdowns", "labels")]
+visible = false
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
@@ -2300,7 +2301,6 @@ text_overrun_behavior = 1
 clip_text = true
 
 [node name="JoinScreen" type="Control" parent="Lobby/LobbyScreen" unique_id=2082871443]
-visible = false
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
@@ -2325,7 +2325,7 @@ theme_override_constants/shadow_offset_y = 2
 theme_override_constants/shadow_outline_size = 31
 theme_override_fonts/font = ExtResource("2_q3nyi")
 theme_override_font_sizes/font_size = 26
-text = "Simulation"
+text = "Advanced"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -2342,7 +2342,7 @@ theme_override_constants/shadow_offset_y = -2
 theme_override_constants/shadow_outline_size = 24
 theme_override_fonts/font = ExtResource("2_q3nyi")
 theme_override_font_sizes/font_size = 26
-text = "Simulation"
+text = "Advanced"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -2357,15 +2357,15 @@ theme_override_constants/shadow_offset_y = 5
 theme_override_constants/shadow_outline_size = 14
 theme_override_fonts/font = ExtResource("2_q3nyi")
 theme_override_font_sizes/font_size = 26
-text = "Simulation"
+text = "Advanced"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Button" type="Button" parent="Lobby/LobbyScreen/JoinScreen/SimulationText" unique_id=1686708830]
 layout_mode = 0
-offset_left = 121.80499
+offset_left = 86.0
 offset_top = 8.61499
-offset_right = 222.805
+offset_right = 257.0
 offset_bottom = 51.61499
 focus_neighbor_left = NodePath("../../../../../CupScreen/BackButton")
 focus_neighbor_top = NodePath("../../../../../CupScreen/Cups/Cup8/Button")

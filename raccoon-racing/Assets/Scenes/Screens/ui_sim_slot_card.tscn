@@ -102,7 +102,7 @@ visible = false
 layout_mode = 2
 tooltip_text = "Show this agent's debug info (raycasts, opponent detection...)"
 theme_override_font_sizes/font_size = 10
-text = "Observation"
+text = "Draw observation"
 clip_text = true
 
 [node name="CameraCheck" type="CheckBox" parent="Margin/VBox" unique_id=2121962988]
