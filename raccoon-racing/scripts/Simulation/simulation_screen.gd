@@ -53,6 +53,7 @@ func _ready() -> void:
 func _clear_old_variables()->void:
 	Game.IsSplitScreen=false
 	Game.LocalPlayers=1
+	GameData.OnlinePlayersCount=1
 	Game.split_screen_mask=[0]
 	GameData.ClearPlayers()
 
