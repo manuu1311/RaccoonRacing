@@ -102,6 +102,7 @@ static func _manage_game_data_variables(config:SimConfig)->void:
 		Game.IsSplitScreen=true
 		Game.split_screen_mask=config.camera_slots()
 		Game.LocalPlayers=len(Game.split_screen_mask)
+		GameData.OnlinePlayersCount=Game.LocalPlayers
 	
 static func _create_players(slots:Array[SimSlotConfig])->void:
 	for i:int in range(len(slots)):
